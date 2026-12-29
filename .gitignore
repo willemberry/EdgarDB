@@ -1,0 +1,13 @@
+.env
+*.db*
+*.sqlite*
+*.pyc
+__pycache__/
+.venv/
+node_modules/
+*.tgz
+dist/
+build/
+*.egg-info/
+.coverage*
+.ruff_cache/

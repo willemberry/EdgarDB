@@ -1,0 +1,114 @@
+"""The filing and its index entries commit together. One connection per request."""
+import hashlib
+import os
+import re
+import sqlite3
+import unicodedata
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+FORMS = ("10-K", "10-Q", "8-K", "20-F", "S-1", "DEF 14A", "13F-HR")
+ALLOWED = set(FORMS) | {f + "/A" for f in FORMS}
+
+
+def connect(path=None) -> sqlite3.Connection:
+    db = sqlite3.connect(path or os.getenv("EDGAR_DB", "edgar.db"), timeout=20)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version == 0:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.executescript((ROOT / "001.sql").read_text())
+    elif version != 1:
+        raise RuntimeError("Unsupported schema version")
+    return db
+
+
+def clean(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value).replace("\xad", "").split())
+
+
+class Reader(HTMLParser):
+    skip = {"head", "script", "style", "ix:hidden", "ix:header", "noscript", "svg"}
+    blocks = set("p div tr br li h1 h2 h3 h4 h5 table hr page".split())
+
+    def __init__(self):
+        super().__init__()
+        self.hidden = []
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        props = dict(attrs)
+        if tag in self.skip or "display:none" in (props.get("style") or "").lower().replace(" ", ""):
+            if tag not in {"br", "img", "input", "hr", "meta", "link"}:
+                self.hidden.append(tag)
+        elif self.hidden and tag == self.hidden[-1]:
+            self.hidden.append(tag)
+        elif not self.hidden:
+            if tag in self.blocks:
+                self.parts.append("\n")
+            elif tag in {"td", "th"}:
+                self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if self.hidden:
+            if self.hidden[-1] == tag:
+                self.hidden.pop()
+        elif tag in self.blocks:
+            self.parts.append("\n")
+        elif tag in {"td", "th"} or ":" in tag and not tag.startswith("ix:"):
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+
+def parse(html: str, form: str) -> list[tuple[str, str]]:
+    reader = Reader()
+    reader.feed(re.sub(r"[\r\n]+", " ", html) if re.search(r"<(?:div|p|tr|h[1-6])\b", html, re.I) else html)
+    reader.close()
+    result = []
+    section, part = "Overview", ""
+    for line in "".join(reader.parts).splitlines():
+        line = clean(line)
+        if not line or re.fullmatch(r"(?:\d+|table of contents)", line, re.I):
+            continue
+        if re.match(r"^part ii\b", line, re.I):
+            part = "II"
+        match = re.match(r"^item\s*(\d{1,2}(?:\.\d{2}|[a-z])?)\b", line, re.I)
+        if match and len(line) < 200:
+            code = match[1].upper()
+            section = f"Item {code}"
+            if form.startswith("10-Q"):
+                section = f"Part {part or 'I'} · {section}"
+            if code == "1A":
+                section = "Risk factors"
+            if (form.startswith("10-K") and code == "7") or (form.startswith("10-Q") and code == "2" and not part):
+                section = "Management discussion"
+        elif len(line) < 120 and re.match(r"^risk factors\b", line, re.I):
+            section = "Risk factors"
+        elif len(line) < 160 and re.match(r"^management.s discussion", line, re.I):
+            section = "Management discussion"
+        for pos in range(0, len(line), 4000):
+            result.append((section, line[pos:pos+4000]))
+    if not result:
+        raise ValueError("Empty filing")
+    return result
+
+
+def save(db, cik, accession, form, filed, report, url, passages, sample=False):
+    digest = hashlib.sha256(repr(passages).encode()).hexdigest()
+    with db:
+        old = db.execute("SELECT digest,sample FROM filing WHERE id=?", (accession,)).fetchone()
+        if old and (old["digest"] == digest or sample and not old["sample"]):
+            return False
+        if not sample:
+            db.execute("DELETE FROM fact WHERE cik=? AND accession=? AND source='sample'", (cik, accession))
+        db.execute("DELETE FROM filing WHERE id=?", (accession,))
+        db.execute("""INSERT INTO filing(id,cik,form,filed,report,url,digest,sample)
+                      VALUES(?,?,?,?,?,?,?,?)""", (accession, cik, form, filed, report, url, digest, sample))
+        db.executemany("INSERT INTO passage(filing,section,body) VALUES(?,?,?)",
+                       ((accession, s, b) for s, b in passages))
+    return True

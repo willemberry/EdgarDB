@@ -1,0 +1,43 @@
+{
+  "platform": "Darwin arm64",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "documents": 400,
+  "passages": 19600,
+  "input_bytes": 2715150,
+  "fts_bytes": 2056192,
+  "parse_docs_s": 3009.04,
+  "index_docs_s": 863.41,
+  "lookup_ms": {
+    "p50": 0.0342,
+    "p95": 0.0355,
+    "p99": 0.0365
+  },
+  "lexical_ms": {
+    "p50": 3.6003,
+    "p95": 5.2715,
+    "p99": 6.0545
+  },
+  "handler_ms": {
+    "p50": 3.9914,
+    "p95": 4.7994,
+    "p99": 5.6042
+  },
+  "sample_quality": {
+    "lexical": {
+      "recall@5": 0.7857,
+      "mrr@5": 0.875,
+      "ndcg@5": 0.8586
+    },
+    "semantic": {
+      "recall@5": 0.8393,
+      "mrr@5": 0.875,
+      "ndcg@5": 0.875
+    },
+    "hybrid": {
+      "recall@5": 0.9107,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9836
+    }
+  }
+}

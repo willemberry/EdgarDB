@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77","wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edgardb"
+version = "0.9.0"
+description = "A local SEC filing index and point-in-time financial research API"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+readme = "README.md"
+dependencies = []
+
+[project.optional-dependencies]
+semantic = ["numpy>=1.26,<3"]
+server = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1"]
+frames = ["pandas>=2,<4"]
+dev = ["coverage>=7","ruff","build"]
+
+[project.scripts]
+edgardb = "edgardb.cli:main"
+
+[tool.setuptools]
+packages = ["edgardb","edgardb.static"]
+
+[tool.setuptools.package-data]
+edgardb = ["static/*","*.json","*.sql","py.typed"]
+
+[tool.ruff.lint]
+select = ["F","E9"]

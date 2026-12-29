@@ -1,0 +1,124 @@
+# EdgarDB
+
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-234667)](pyproject.toml) [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-175954)](LICENSE) [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5-315575)](edgardb/001.sql)
+
+Search SEC disclosures, trace a financial observation to its filing and compare what an issuer changed between reporting periods. A local-first research tool with a Python client, versioned HTTP API and TypeScript workspace.
+
+**Version 0.9.0 · prerelease.** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. The full ingestion path needs a live SEC smoke test. No public service is operated by this project.
+
+![Research workspace with the offline dataset](docs/home.png)
+
+## Start locally
+
+Python 3.10+ with SQLite FTS5 is enough for the basic application. The compiled UI ships with the package. From the project root run
+
+```sh
+python3 -m edgardb.cli demo
+python3 -m edgardb.cli serve
+```
+
+Open [localhost:8000](http://localhost:8000). On macOS, `Start.command` runs both commands. The demo is idempotent. Search for `"supply chain"`, open Apple, select a financial value to inspect its sources, then compare its two annual filings.
+
+For FastAPI, the interactive Swagger interface at `/docs` and local semantic search, use Docker Compose.
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+docker compose exec app edgardb demo
+```
+
+The database lives in a named volume. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
+
+## Load company disclosures
+
+Install with `python3 -m pip install ".[server,semantic]"` in a virtual environment, or prepend `docker compose exec app` to the commands below. Set `SEC_USER_AGENT` to an organization name followed by a real contact email. Compose reads `.env` on startup. For a local shell export the variable directly. Keep private contacts out of Git.
+
+```sh
+edgardb ingest AAPL MSFT --form 10-K --start 2024-01-01 --end 2025-12-31
+edgardb ingest BRK-B,NVDA --form 10-Q --form 10-Q/A --start 2025-01-01
+edgardb status
+edgardb search '"supply chain"' --form 10-K
+edgardb search 'artificial intelligence' --mode hybrid --ticker MSFT
+edgardb financials MSFT --period annual --years 5 --as-of 2025-12-31
+edgardb compare AAPL 2024 2025
+```
+
+An unbounded first import scans the issuer's supported history. Start with a narrow window. A later unfiltered import uses a seven-day overlap after a successful unbounded run. Use `--refresh` to re-fetch or explicit dates to backfill. A single process defaults to three requests per second with a ceiling of eight. Run one writer and account for other traffic from the same network. Review the [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) and [EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
+
+## Compare disclosures
+
+![Side by side sample comparison](docs/compare.png)
+
+The reader groups text into sections, links to the primary document and supports literal find. Compare any two accessions from the same issuer and form family. Changes are aligned within sections. The sample compares excerpt selection, so check the originals before drawing conclusions about an omission.
+
+## Python
+
+```python
+from edgardb import EdgarDB
+
+db = EdgarDB()
+apple = db.company("AAPL")
+financials = apple.financials(period="annual", years=5)
+results = db.search("artificial intelligence", form="10-K")
+comparison = apple.compare(form="10-K", years=[2024, 2025])
+print(financials[0]["sources"]["revenue"])
+```
+
+The SDK uses the running server. `apple.frame()` requires the `frames` extra. For two quarterly filings pass the full accession numbers to `db.compare(a, b)`. See [research.py](examples/research.py).
+
+## REST API
+
+```sh
+curl 'http://localhost:8000/api/v1/health'
+curl 'http://localhost:8000/api/v1/search?q=tariffs&ticker=AAPL&limit=10'
+curl 'http://localhost:8000/api/v1/companies/AAPL/financials?format=csv'
+curl 'http://localhost:8000/api/v1/compare?ticker=AAPL&first=2024&second=2025'
+```
+
+Demo health response
+
+```json
+{"companies":10,"filings":11,"samples":11,"passages":13,"observations":51,"status":"ok"}
+```
+
+[OpenAPI](docs/openapi.json) · [API guide](docs/api.md) · [Architecture and methodology](docs/engineering.md) · [Decisions](docs/decisions.md)
+
+## How it works
+
+```mermaid
+flowchart TD
+  A[SEC submissions] --> B[Accession discovery]
+  B --> C[Primary document parser]
+  D[Company Facts] --> E[Observation mapping]
+  C --> F[(SQLite and FTS5)]
+  E --> F
+  F --> G[Search, financials and comparison]
+  G --> H[HTTP API]
+  G --> I[CLI]
+  H --> J[TypeScript UI]
+  H --> K[Python SDK]
+```
+
+FTS5 scores passages with BM25. Optional local latent semantic analysis uses a truncated singular value decomposition. Hybrid retrieval combines ranks. The UI exposes filing date, section, issuer and form filters, source links, comparative tables and CSV downloads. Financial data uses explicit units, filing-date cutoffs and separate annual and quarterly contexts. A missing operand leaves a blank value.
+
+## Local measurements
+
+On one Apple M2 with 16 GB memory, 400 synthetic documents produced 19,600 indexed passages. Parsing ran at 3,009 documents/s and indexing pre-parsed documents at 863 documents/s. FTS tables occupied 2,056,192 bytes. Network, SEC latency and concurrent users are excluded.
+
+| Operation, ms | p50 | p95 | p99 |
+|---|---:|---:|---:|
+| Document lookup | 0.034 | 0.036 | 0.037 |
+| Lexical search | 3.600 | 5.272 | 6.055 |
+| Search handler including JSON | 3.991 | 4.799 | 5.604 |
+
+A separate eight-query evaluation on the 13 selected passages yielded nDCG@5 of 0.859 lexical, 0.875 semantic and 0.984 hybrid. This is a smoke test with hand-authored judgments. [Method and reproduction](benchmarks/README.md) · [Raw measurements](benchmarks/results.json)
+
+## Limits and verification
+
+- Single-writer, single-host design. Keep it on a trusted network. The process-local request limiter provides no authentication.
+- 10-K, 10-Q, 8-K, 20-F, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
+- Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy and at most 1,500 filtered passages.
+- Review [financial conventions](docs/engineering.md) before using results. Company Facts can change. A filing date cannot resolve intraday availability.
+- Local checks passed for 16 backend tests and DOM workflows. WebKit screenshots show rendered DOM snapshots. Live SEC ingestion, the FastAPI adapter, Docker builds, Chromium and hosted CI still need independent validation.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, builds and review expectations. Licensed under [Apache 2.0](LICENSE). The license applies to project code. Filing excerpts remain attributable to the linked issuers.

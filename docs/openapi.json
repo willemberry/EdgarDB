@@ -1,0 +1,838 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EdgarDB",
+    "version": "0.9.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/health"
+      }
+    },
+    "/api/v1/companies": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/companies"
+      }
+    },
+    "/api/v1/companies/{ticker}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/companies/{ticker}"
+      }
+    },
+    "/api/v1/companies/{ticker}/filings": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-K/A",
+                "10-Q",
+                "10-Q/A",
+                "13F-HR",
+                "13F-HR/A",
+                "20-F",
+                "20-F/A",
+                "8-K",
+                "8-K/A",
+                "DEF 14A",
+                "DEF 14A/A",
+                "S-1",
+                "S-1/A"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/companies/{ticker}/filings"
+      }
+    },
+    "/api/v1/companies/{ticker}/financials": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "annual",
+                "quarterly"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "years",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/companies/{ticker}/financials"
+      }
+    },
+    "/api/v1/companies/{ticker}/metrics": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "annual",
+                "quarterly"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "years",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/companies/{ticker}/metrics"
+      }
+    },
+    "/api/v1/filings": {
+      "get": {
+        "parameters": [
+          {
+            "name": "form",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-K/A",
+                "10-Q",
+                "10-Q/A",
+                "13F-HR",
+                "13F-HR/A",
+                "20-F",
+                "20-F/A",
+                "8-K",
+                "8-K/A",
+                "DEF 14A",
+                "DEF 14A/A",
+                "S-1",
+                "S-1/A"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/filings"
+      }
+    },
+    "/api/v1/filings/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/filings/{id}"
+      }
+    },
+    "/api/v1/filings/{id}/sections": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/filings/{id}/sections"
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": true
+          },
+          {
+            "name": "ticker",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-K/A",
+                "10-Q",
+                "10-Q/A",
+                "13F-HR",
+                "13F-HR/A",
+                "20-F",
+                "20-F/A",
+                "8-K",
+                "8-K/A",
+                "DEF 14A",
+                "DEF 14A/A",
+                "S-1",
+                "S-1/A"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lexical",
+                "semantic",
+                "hybrid"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "weight",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/search"
+      }
+    },
+    "/api/v1/compare": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "ticker",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-K/A",
+                "10-Q",
+                "10-Q/A",
+                "13F-HR",
+                "13F-HR/A",
+                "20-F",
+                "20-F/A",
+                "8-K",
+                "8-K/A",
+                "DEF 14A",
+                "DEF 14A/A",
+                "S-1",
+                "S-1/A"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "required": false
+          },
+          {
+            "name": "second",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "required": false
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "404": {
+            "description": "Missing resource"
+          },
+          "429": {
+            "description": "Request limit reached"
+          }
+        },
+        "summary": "/compare"
+      }
+    }
+  }
+}
