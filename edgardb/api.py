@@ -60,7 +60,10 @@ def openapi():
             fields.append({"name":k, "in":location, "schema":schema(k),
                            "required":location == "path" or path == "/search" and k == "q"})
         responses = {str(n):{"description":t} for n, t in [(200, "Success"), (400, "Invalid query"),
-                                                          (404, "Missing resource"), (429, "Request limit reached")]}
+                                                          (404, "Missing resource"), (429, "Request limit reached"), (500, "Internal error")]}
+        for code in ("400","404","429","500"):
+            responses[code]["content"] = {"application/json":{"schema":{"type":"object",
+                "required":["error"],"properties":{"error":{"type":"string"}}}}}
         responses["200"]["content"]={"application/json":{"schema":{"type":"object"}}}
         if "format" in params:
             responses["200"]["content"]["text/csv"]={"schema":{"type":"string"}}
@@ -120,6 +123,8 @@ def dispatch(db, path, params):
             raise ValueError("Missing query")
         return search(db, **p)
     if path == "/compare":
+        if ("a" in p or "b" in p) and set(p).intersection({"ticker", "first", "second", "form"}):
+            raise ValueError("Do not mix accession and annual comparison selectors")
         if all(k in p for k in ("ticker", "first", "second")):
             if p.get("form", "10-K") not in ("10-K", "20-F"):
                 raise ValueError("For quarters use a and b accession IDs")
@@ -207,6 +212,8 @@ ASSETS = {"/":("index.html", "text/html"), "/app.js":("app.js", "text/javascript
 def response(path, query="", ip="local"):
     mime = "application/json"
     try:
+        if len(query) > 8192:
+            raise ValueError("Query too long")
         if path in ASSETS:
             file, mime = ASSETS[path]
             return 200, mime, (ROOT/"static"/file).read_bytes()
@@ -218,7 +225,12 @@ def response(path, query="", ip="local"):
             if not path.startswith(BASE+"/"):
                 raise LookupError("Unknown path")
             with closing(connect()) as db:
-                obj = dispatch(db, path[len(BASE):], dict(parse_qsl(query, max_num_fields=25)))
+                pairs = parse_qsl(query, max_num_fields=25, keep_blank_values=True)
+                if len(dict(pairs)) != len(pairs):
+                    raise ValueError("Duplicate parameter")
+                db.execute("PRAGMA query_only=ON")
+                db.execute("BEGIN")
+                obj = dispatch(db, path[len(BASE):], dict(pairs))
         if isinstance(obj, str):
             return 200, "text/csv", obj.encode()
         return 200, mime, json.dumps(obj, allow_nan=False).encode()
@@ -235,8 +247,9 @@ HEADERS = {"X-Content-Type-Options":"nosniff", "Content-Security-Policy":
 
 def application(env, start):
     from http import HTTPStatus
-    code, mime, body = response(env["PATH_INFO"], env["QUERY_STRING"], env["REMOTE_ADDR"])
-    if env["REQUEST_METHOD"] != "GET":
+    if env["REQUEST_METHOD"] == "GET":
+        code, mime, body = response(env["PATH_INFO"], env["QUERY_STRING"], env["REMOTE_ADDR"])
+    else:
         code, mime, body = 405, "application/json", b'{"error":"GET required"}'
     start(f"{code} {HTTPStatus(code).phrase}", [("Content-Type", mime+"; charset=utf-8"), *HEADERS.items()])
     return [body]
