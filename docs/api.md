@@ -26,3 +26,7 @@ Example query after loading the demo
 ```sh
 curl 'http://localhost:8000/api/v1/filings/0000320193-25-000079/sections'
 ```
+
+## SDK pagination
+
+Use `db.passages("supply chain", limit=10)` to iterate a stable index. Each page has its own read snapshot. Concurrent indexing can shift offsets between requests. Use `db.filing(accession)`, `db.sections(accession)` or `db.company("AAPL").filings(form="10-K")` for evidence. HTTP failures raise `edgardb.APIError` with a numeric status. Duplicate query keys and mixed comparison selectors return HTTP 400.
