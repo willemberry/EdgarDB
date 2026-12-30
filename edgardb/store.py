@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-FORMS = ("10-K", "10-Q", "8-K", "20-F", "S-1", "DEF 14A", "13F-HR")
+FORMS = ("10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR")
 ALLOWED = set(FORMS) | {f + "/A" for f in FORMS}
 
 
@@ -102,7 +102,7 @@ def save(db, cik, accession, form, filed, report, url, passages, sample=False):
     digest = hashlib.sha256(repr(passages).encode()).hexdigest()
     with db:
         old = db.execute("SELECT digest,sample FROM filing WHERE id=?", (accession,)).fetchone()
-        if old and (old["digest"] == digest or sample and not old["sample"]):
+        if old and ((old["digest"] == digest and old["sample"] == sample) or sample and not old["sample"]):
             return False
         if not sample:
             db.execute("DELETE FROM fact WHERE cik=? AND accession=? AND source='sample'", (cik, accession))

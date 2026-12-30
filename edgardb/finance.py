@@ -30,9 +30,13 @@ def normalize(cik: int, payload: dict):
             for priority, tag in enumerate(names.split()):
                 for unit, rows in tags.get(tag, {}).get("units", {}).items():
                     for r in rows:
-                        if r.get("form", "").removesuffix("/A") not in {"10-K", "10-Q", "20-F"}:
+                        if r.get("form", "").removesuffix("/A") not in {"10-K", "10-Q", "20-F", "6-K"}:
                             continue
-                        if r.get("val") is None or (key in STOCKS) == bool(r.get("start")):
+                        if not all(r.get(k) for k in ("filed", "end", "accn")):
+                            continue
+                        if type(r.get("val")) not in (float, int) or not Decimal(str(r["val"])).is_finite():
+                            continue
+                        if (key in STOCKS) == bool(r.get("start")):
                             continue
                         yield (cik, key, ns+":"+tag, unit, r.get("start", ""), r["end"], r["filed"],
                                r["accn"], str(r["val"]), "companyfacts", priority)
@@ -47,12 +51,12 @@ def statements(db, cik: int, period="annual", years=5, as_of="9999-12-31", curre
     # calendar decides period membership, never the later filing's fiscal label.
     reports = db.execute("""SELECT report,form FROM filing WHERE cik=? AND filed<=?
         AND report<>'' AND (form LIKE '10-K%' OR form LIKE '20-F%' OR form LIKE '10-Q%')
-        ORDER BY report""", (cik, as_of)).fetchall()
+        AND report<=? ORDER BY report""", (cik, as_of, as_of)).fetchall()
     annual = {r[0] for r in reports if not r[1].startswith("10-Q")}
     ends = sorted({r[0] for r in reports})
     raw: dict = {}
     for r in db.execute("""SELECT * FROM fact WHERE cik=? AND filed<=? AND unit IN (?,?)
-        ORDER BY filed DESC,priority,accession DESC,concept""", (cik, as_of, currency, currency+"/shares")):
+        ORDER BY filed DESC,priority,accession DESC,concept,start DESC""", (cik, as_of, currency, currency+"/shares")):
         if r["unit"] != (currency+"/shares" if r["metric"] == "eps" else currency):
             continue
         key = (r["metric"], r["end"], r["start"])
@@ -86,7 +90,7 @@ def statements(db, cik: int, period="annual", years=5, as_of="9999-12-31", curre
                 continue
             for r in rows:
                 before = raw.get((m, prev, r["start"]))
-                if before and 155 <= days(end, r["start"]) <= 380:
+                if before and before["concept"] == r["concept"] and 155 <= days(end, r["start"]) <= 380:
                     x, s = read(r)
                     y, t = read(before)
                     values[m], sources[m] = x-y, s+t

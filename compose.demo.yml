@@ -1,0 +1,15 @@
+# Overlay for a seeded, dedicated demo volume. No ingestion credentials at runtime.
+services:
+  app:
+    environment:
+      SEC_USER_AGENT: ""
+      API_RPM: "90"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 96
+    command: ["uvicorn", "edgardb.server:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--limit-concurrency", "8", "--timeout-keep-alive", "5"]

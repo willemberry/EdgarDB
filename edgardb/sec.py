@@ -27,6 +27,7 @@ class Client:
         self.interval = 1/rate
         self.next = 0.0
         self.lock = asyncio.Lock()
+        self.directory = None
 
     def read(self, url):
         with urlopen(Request(url, headers={"User-Agent":self.agent}), timeout=45) as response:
@@ -36,24 +37,35 @@ class Client:
             return data.decode("utf-8", errors="replace")
 
     async def get(self, url):
-        async with self.lock:
-            for attempt in range(5):
+        for attempt in range(5):
+            async with self.lock:
                 await asyncio.sleep(max(0, self.next-time.monotonic()))
                 self.next = time.monotonic()+self.interval
-                try:
-                    return await asyncio.to_thread(self.read, url)
-                except OSError as exc:
-                    if attempt == 4 or isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
-                        raise
-                    delay = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
-                    await asyncio.sleep(max(2**attempt, int(delay) if delay.isdigit() else 0))
+            try:
+                return await asyncio.to_thread(self.read, url)
+            except OSError as exc:
+                if attempt == 4 or isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
+                    raise
+                delay = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
+                wait = max(2**attempt, int(delay) if delay.isdigit() else 0)
+                async with self.lock:
+                    self.next = max(self.next, time.monotonic()+wait)
+                await asyncio.sleep(wait)
         raise RuntimeError("No response")
 
     async def json(self, url):
-        return json.loads(await self.get(url))
+        # Only ticker metadata is shared between runs on a long-lived client.
+        if url != SEC+"files/company_tickers.json":
+            return json.loads(await self.get(url))
+        if self.directory is None or time.monotonic() >= self.directory[0]:
+            self.directory = (time.monotonic()+900, json.loads(await self.get(url)))
+        return self.directory[1]
 
 
-async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False):
+async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False, max_filings=None):
+    if max_filings is not None and max_filings < 1:
+        raise ValueError("max_filings must be positive")
+    attempted = 0
     client = client or Client()
     directory = await client.json(SEC+"files/company_tickers.json")
     lookup = {x["ticker"].upper():int(x["cik_str"]) for x in directory.values()}
@@ -77,6 +89,8 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
                 raise
         else:
             with db:
+                if not isinstance(facts.get("facts"), dict) or int(facts.get("cik", cik)) != cik:
+                    raise ValueError("Invalid Company Facts payload for "+ticker)
                 db.execute("DELETE FROM fact WHERE cik=? AND source='companyfacts'", (cik,))
                 db.executemany("INSERT OR REPLACE INTO fact VALUES(?,?,?,?,?,?,?,?,?,?,?)", normalize(cik, facts))
         last = db.execute("SELECT last_filed FROM checkpoint WHERE cik=?", (cik,)).fetchone()
@@ -85,30 +99,65 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
         batches = [sub["filings"]["recent"]]
         for page in sub["filings"].get("files", []):
             if page["filingTo"] >= since and page["filingFrom"] <= until:
-                batches.append(await client.json(DATA+"submissions/"+page["name"]))
+                batches.append(DATA+"submissions/"+page["name"])
         high = None
+        pending = []
+        previous_failures = len(failures)
+
+        async def fetch_one(a, form, filed, report, url):
+            try:
+                content = await client.get(url)
+                if content.lstrip().startswith("%PDF") or "Request Rate Threshold Exceeded" in content[:2000]:
+                    raise ValueError("No usable primary document")
+                parts = parse(content, form)
+                save(db, cik, a, form, filed, report, url, parts)
+                print(json.dumps(dict(ticker=ticker, id=a, passages=len(parts))), file=sys.stderr)
+            except (OSError, ValueError) as exc:
+                failures.append(a)
+                print(json.dumps(dict(id=a, error=str(exc))), file=sys.stderr)
+
+        async def flush():
+            await asyncio.gather(*(fetch_one(*args) for args in pending))
+            pending.clear()
+
         for batch in batches:
+            if max_filings is not None and attempted >= max_filings:
+                break
+            if isinstance(batch, str):
+                batch = await client.json(batch)
             for i, form in enumerate(batch["form"]):
-                filed = batch["filingDate"][i]
-                if form not in forms or not since <= filed <= until:
+                if form not in forms:
                     continue
-                a = batch["accessionNumber"][i]
+                try:
+                    filed = date.fromisoformat(batch["filingDate"][i]).isoformat()
+                    a = batch["accessionNumber"][i]
+                    if not isinstance(a, str) or not re.fullmatch(r"[0-9-]+", a):
+                        raise ValueError("Invalid accession")
+                except (KeyError, IndexError, TypeError, ValueError):
+                    failures.append(f"{ticker} malformed submission row {i}")
+                    continue
+                if not since <= filed <= until:
+                    continue
                 high = max(high or filed, filed)
                 if not refresh and db.execute("SELECT 1 FROM filing WHERE id=? AND sample=0", (a,)).fetchone():
                     continue
-                file = batch["primaryDocument"][i]
-                if not re.fullmatch(r"[\w./-]+", file) or ".." in file:
+                if max_filings is not None and attempted >= max_filings:
+                    break
+                attempted += 1
+                file = (batch.get("primaryDocument") or [])[i:i+1]
+                file = file[0] if file else ""
+                if not file or not re.fullmatch(r"[\w./-]+", file) or ".." in file or file.startswith("/"):
                     failures.append(a)
                     continue
                 url = SEC+f"Archives/edgar/data/{cik}/{a.replace('-', '')}/{file}"
-                try:
-                    parts = parse(await client.get(url), form)
-                    save(db, cik, a, form, filed, batch["reportDate"][i], url, parts)
-                    print(json.dumps(dict(ticker=ticker, id=a, passages=len(parts))), file=sys.stderr)
-                except (OSError, ValueError) as exc:
-                    failures.append(a)
-                    print(json.dumps(dict(id=a, error=str(exc))), file=sys.stderr)
-        if not failures and not start and not end and set(forms) == ALLOWED and high:
+                reports = batch.get("reportDate") or []
+                pending.append((a, form, filed, reports[i] if i < len(reports) else "", url))
+                if len(pending) == 4:
+                    await flush()
+        await flush()
+        if max_filings is not None and attempted >= max_filings:
+            break
+        if max_filings is None and len(failures) == previous_failures and not start and not end and set(forms) == ALLOWED and high:
             with db:
                 db.execute("INSERT OR REPLACE INTO checkpoint VALUES(?,CURRENT_TIMESTAMP,?)", (cik, high))
     if failures:

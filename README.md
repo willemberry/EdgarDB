@@ -4,7 +4,7 @@
 
 Search SEC disclosures, trace a financial observation to its filing and compare what an issuer changed between reporting periods. A local-first research tool with a Python client, versioned HTTP API and TypeScript workspace.
 
-**Version 0.9.0 · prerelease.** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. The full ingestion path needs a live SEC smoke test. No public service is operated by this project.
+**Version 0.9.0 · prerelease.** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. A separate live run indexed 100 Apple filings. [Measurements and release gates](docs/validation.md). No public service is operated by this project.
 
 ![Research workspace with the offline dataset](docs/home.png)
 
@@ -101,7 +101,11 @@ flowchart TD
 
 FTS5 scores passages with BM25. Optional local latent semantic analysis uses a truncated singular value decomposition. Hybrid retrieval combines ranks. The UI exposes filing date, section, issuer and form filters, source links, comparative tables and CSV downloads. Financial data uses explicit units, filing-date cutoffs and separate annual and quarterly contexts. A missing operand leaves a blank value.
 
-## Local measurements
+## Live SEC validation
+
+**100 filings · 57,987 passages · 5 financial line items reconciled.** The test used a single issuer. Three lexical queries returned the first 20 results and exact counts in 2.42–10.55 ms at p95 on the warm local index. [Reproduce the run](docs/validation.md).
+
+## Synthetic measurements
 
 On one Apple M2 with 16 GB memory, 400 synthetic documents produced 19,600 indexed passages. Parsing ran at 3,009 documents/s and indexing pre-parsed documents at 863 documents/s. FTS tables occupied 2,056,192 bytes. Network, SEC latency and concurrent users are excluded.
 
@@ -116,9 +120,9 @@ A separate eight-query evaluation on the 13 selected passages yielded nDCG@5 of 
 ## Limits and verification
 
 - Single-writer, single-host design. Keep it on a trusted network. The process-local request limiter provides no authentication.
-- 10-K, 10-Q, 8-K, 20-F, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
+- 10-K, 10-Q, 8-K, 20-F, 6-K, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
 - Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy and at most 1,500 filtered passages.
 - Review [financial conventions](docs/engineering.md) before using results. Company Facts can change. A filing date cannot resolve intraday availability.
-- Local checks passed for 16 backend tests and DOM workflows. WebKit screenshots show rendered DOM snapshots. Live SEC ingestion, the FastAPI adapter, Docker builds, Chromium and hosted CI still need independent validation.
+- Use the [release checklist](docs/validation.md) for validation scope. See [the walkthrough](docs/walkthrough.md) for a short demo, notebook and deployment instructions.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, builds and review expectations. Licensed under [Apache 2.0](LICENSE). The license applies to project code. Filing excerpts remain attributable to the linked issuers.

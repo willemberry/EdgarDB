@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased engineering changes
+
+- Add bounded SEC ingestion and 6-K support, isolate per-issuer recovery and validate a live 100-filing run.
+- Read one database snapshot per API request, expose paginated SDK results and identify sample data earlier.
+- Lock browser dependencies and check Python compatibility and dependency advisories in CI.
+
 ## 0.9.0 · Unreleased
 
 - Added issuer discovery, date-bounded SEC imports, accession recovery and SQLite FTS5 indexing.
@@ -7,4 +13,4 @@
 - Implemented passage search, optional latent retrieval, rank fusion and section comparison.
 - Added the browser workspace, SDK, CLI, Docker configuration and reproducible local evaluation.
 
-Version 1.0 remains gated on live SEC testing, clean dependency and container builds, browser workflows and a successful remote CI run.
+See [validation gates](docs/validation.md) for the remaining work before 1.0.

@@ -38,23 +38,23 @@ function grid(headers, rows) {
 function filings(rows) {
     return rows.length ? grid(["Issuer", "Company", "Form", "Period end", "Filed", "Document"], rows.map(f => [profile(f.ticker), e(f.name), e(f.form), e(f.report), e(f.filed), `<a href="${url("filing", { id: f.id })}">${f.sample ? "Excerpt" : "Read"} →</a>`])) : empty("No local filings. Run edgardb demo or ingest a ticker.");
 }
-const bar = (q = "") => `<div class="bar"><input name="q" aria-label="Search filings" placeholder='Search a company, ticker or phrase…' value="${e(q)}" maxlength="256"><button class="primary">Search ↗</button></div>`;
+const bar = (q = "") => `<div class="bar"><input name="q" aria-label="Search filings" placeholder='Search filing text or a phrase…' value="${e(q)}" maxlength="256"><button class="primary">Search ↗</button></div>`;
 const examples = ["artificial intelligence", '"supply chain"', "interest rate", "capital expenditures"];
 async function home(p) {
     const [stats, page] = await Promise.all([get("health"), get("filings", { limit: "12", offset: p.offset })]);
-    return title("Research workspace", "Search SEC filings") + `<form data-page="search">${bar()}</form><div class="tags">${examples.map(q => `<a href="${url("search", { q })}">${e(q)}</a>`).join("")}</div>
+    return title("Research workspace", "Search SEC filings") + (stats.samples ? empty("This index includes " + stats.samples + " sample filings with selected excerpts. Counts and results reflect local data only.") : "") + `<form data-page="search">${bar()}</form><div class="tags">${examples.map(q => `<a href="${url("search", { q })}">${e(q)}</a>`).join("")}</div>
   <section class="stats">${["companies", "filings", "passages", "observations"].map(k => `<div>${label(k)}<strong>${stats[k].toLocaleString()}</strong></div>`).join("")}</section>
   <div class="row"><h2>Recently indexed</h2><small>${stats.samples ? stats.samples + " sample filings" : "Local index"}</small></div>${filings(page.items)}${pager("home", p, page)}`;
 }
 const input = (p, k, t, type = "text") => `<label>${t}<input type="${type}" name="${k}" value="${e(p[k])}"></label>`;
 async function results(p) {
-    const forms = ["", "10-K", "10-Q", "8-K", "20-F", "S-1", "DEF 14A", "13F-HR"];
+    const forms = ["", "10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR"];
     const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${choose(["lexical", "semantic", "hybrid"], p.mode)}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`;
     if (!p.q)
         return fields;
     try {
         const [matches, data] = await Promise.all([get("companies", { q: p.q, limit: "5" }), get("search", p)]);
-        return fields + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} matching passages</h2>` + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
+        return fields + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} matching passages</h2>` + (data.total ? "" : empty("No passages found. Try fewer filters or a shorter phrase.")) + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
       <h3><a class="hit" href="${url("filing", { id: f.id, focus: String(f.passage_id) })}">${e(f.section)} ↗</a></h3>${mark(f.excerpt, p.q)}</article>`).join("") + pager("search", p, data);
     }
     catch (err) {
@@ -167,6 +167,7 @@ async function render() {
     const [page, params] = location.hash.slice(1).split("?");
     const p = Object.fromEntries(new URLSearchParams(params));
     main.setAttribute("aria-busy", "true");
+    main.innerHTML = '<p role="status" class="notice">Loading local data…</p>';
     document.querySelectorAll("nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (page || "home") ? "page" : "false"));
     try {
         const html = await (Object.hasOwn(views, page) ? views[page] : home)(p);
