@@ -1,0 +1,55 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "forms": {
+    "10-K": 8,
+    "10-Q": 24,
+    "8-K": 68
+  },
+  "passages": 57987,
+  "database_bytes": 15945728,
+  "process_maxrss": 26220,
+  "apple_fy2024_usd_millions": {
+    "revenue": 391035,
+    "net_income": 93736,
+    "assets": 364980,
+    "operating_cash_flow": 118254,
+    "capex": 9447
+  },
+  "queries": {
+    "\"supply chain\"": {
+      "matches": 54,
+      "ms": {
+        "p50": 3.0401,
+        "p95": 8.2826,
+        "p99": 16.0857
+      },
+      "serial_qps": 273.3
+    },
+    "interest rate": {
+      "matches": 433,
+      "ms": {
+        "p50": 4.0251,
+        "p95": 10.5462,
+        "p99": 15.7741
+      },
+      "serial_qps": 219.9
+    },
+    "artificial intelligence": {
+      "matches": 12,
+      "ms": {
+        "p50": 0.7341,
+        "p95": 2.4152,
+        "p99": 3.6691
+      },
+      "serial_qps": 944.7
+    }
+  },
+  "plan": [
+    "SCAN corpus VIRTUAL TABLE INDEX 0:M2",
+    "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)",
+    "SEARCH f USING INDEX sqlite_autoindex_filing_1 (id=?)",
+    "SEARCH c USING COVERING INDEX company_cik (cik=?)"
+  ]
+}
