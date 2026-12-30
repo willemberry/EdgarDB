@@ -15,7 +15,7 @@ dependencies = []
 semantic = ["numpy>=1.26,<3"]
 server = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1"]
 frames = ["pandas>=2,<4"]
-dev = ["coverage>=7","ruff","build"]
+dev = ["coverage>=7","ruff","build","httpx"]
 
 [project.scripts]
 edgardb = "edgardb.cli:main"
