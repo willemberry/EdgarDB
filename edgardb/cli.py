@@ -21,6 +21,7 @@ def main(argv=None):
     sync.add_argument("tickers", nargs="+")
     sync.add_argument("--form", action="append", choices=sorted(ALLOWED))
     sync.add_argument("--refresh", action="store_true")
+    sync.add_argument("--max-filings", type=int, help="Bound new primary document attempts per invocation")
     find = commands.add_parser("search")
     find.add_argument("q")
     for k in ["ticker", "form", "company", "section", "mode", "weight", "limit", "offset"]:
