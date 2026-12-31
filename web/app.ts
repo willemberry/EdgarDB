@@ -1,7 +1,7 @@
 type Company = { ticker: string, name: string, cik: number, industry: string | null }
 type Filing = Company & { id: string, form: string, report: string, filed: string, url: string, sample: number }
 type Hit = Filing & { passage_id: number, section: string, excerpt: string, score: number }
-type Page<T> = { items: T[], limit: number, offset: number, total: number }
+type Page<T> = { items: T[], limit: number, offset: number, total: number, retrieval?: { approximate: boolean, candidates: number, candidate_limit: number } }
 type Row = { end: string, currency: string, values: Record<string, number | null>, sources: Record<string, { url: string, concept: string, filed: string, value: string }[]> }
 type Sheet = { items: Row[], fields: string[], ratios: string[] }
 type Change = { kind: string, before: [string, boolean][], after: [string, boolean][] }
@@ -59,7 +59,7 @@ async function results(p: Params) {
   if (!p.q) return fields
   try {
     const [matches, data] = await Promise.all([get<Page<Company>>("companies", { q: p.q, limit: "5" }), get<Page<Hit>>("search", p)])
-    return fields + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} matching passages</h2>` + (data.total ? "" : empty("No passages found. Try fewer filters or a shorter phrase.")) + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
+    return fields + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} ${data.retrieval?.approximate ? "ranked candidate passages" : "matching passages"}</h2>${data.retrieval?.approximate ? `<p class="muted">Approximate retrieval: ranked ${e(data.retrieval.candidates)} candidates (limit ${e(data.retrieval.candidate_limit)}). This is not an exhaustive corpus count.</p>` : ""}` + (data.total ? "" : empty("No passages found. Try fewer filters or a shorter phrase.")) + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
       <h3><a class="hit" href="${url("filing", { id: f.id, focus: String(f.passage_id) })}">${e(f.section)} ↗</a></h3>${mark(f.excerpt, p.q)}</article>`).join("") + pager("search", p, data)
   } catch (err) { return fields + empty(String(err)) }
 }
@@ -149,7 +149,7 @@ db = EdgarDB()
 db.company("AAPL").financials(period="annual", years=5)
 
 edgardb ingest AAPL --start 2024-01-01
-edgardb compare AAPL 2024 2025</pre><h2>Data methodology</h2><p>Company Facts observations are selected by filing date, report end and currency. Free cash flow subtracts capital spending from operating cash flow. Missing inputs remain unknown. Quarterly cash flows can be differences between cumulative observations.</p><h2>Architecture</h2><p>One ingestion writer updates a SQLite database and FTS5 index. The HTTP API, client and local commands share query logic. Lexical search ranks passages with BM25. Semantic search fits a local latent semantic model on at most 1,500 filtered passages. Hybrid search fuses ranks.</p>`
+edgardb compare AAPL 2024 2025</pre><h2>Data methodology</h2><p>Company Facts observations are selected by filing date, report end and currency. Free cash flow subtracts capital spending from operating cash flow. Missing inputs remain unknown. Quarterly cash flows can be differences between cumulative observations.</p><h2>Architecture</h2><p>One ingestion writer updates a SQLite database and FTS5 index. The HTTP API, client and local commands share query logic. Lexical search ranks passages with BM25. Semantic search fits a local latent model on up to 256 candidates; large scopes use FTS5 candidate retrieval before numerical projection. Hybrid search fuses ranks and labels approximate results.</p>`
 }
 const views: Record<string, (p: Params) => Promise<string>> = { home, search: results, company, companies: directory, filing: reader, compare: comparison, developers }
 async function render() {

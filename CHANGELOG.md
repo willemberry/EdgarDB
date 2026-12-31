@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — scalable retrieval
+
+- Add filter-aware, bounded semantic and hybrid retrieval over large corpora,
+  seeded randomized SVD, stable ranking and per-query read snapshots.
+- Expose candidate-scope metadata in the API and research UI.
+- Add an offline 60,000-passage scale workload for deterministic scale validation.
+
 ## Unreleased engineering changes
 
 - Add bounded SEC ingestion and 6-K support, isolate per-issuer recovery and validate a live 100-filing run.
