@@ -112,3 +112,31 @@ def save(db, cik, accession, form, filed, report, url, passages, sample=False):
         db.executemany("INSERT INTO passage(filing,section,body) VALUES(?,?,?)",
                        ((accession, s, b) for s, b in passages))
     return True
+
+
+def audit_index(db):
+    """Validate database and external-content FTS consistency without repair.
+
+    FTS5's rank=1 integrity check compares the inverted index with the
+    external passage table; counting rows in an external-content FTS table
+    alone would not detect missing postings. Run with no ingestion writer.
+    """
+    checks = {}
+    db.execute("SAVEPOINT edgardb_audit")
+    try:
+        messages = [row[0] for row in db.execute("PRAGMA integrity_check")]
+        checks["sqlite"] = {"ok": messages == ["ok"], "messages": messages}
+        violations = [list(row) for row in db.execute("PRAGMA foreign_key_check")]
+        checks["foreign_keys"] = {"ok": not violations, "violations": violations}
+        try:
+            db.execute("INSERT INTO corpus(corpus,rank) VALUES('integrity-check',1)")
+            checks["fts"] = {"ok": True}
+        except sqlite3.DatabaseError as exc:
+            checks["fts"] = {"ok": False, "message": str(exc)}
+        counts = {table: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                  for table in ("company", "filing", "passage", "fact")}
+        return {"ok": all(check["ok"] for check in checks.values()),
+                "checks": checks, "counts": counts}
+    finally:
+        db.execute("ROLLBACK TO edgardb_audit")
+        db.execute("RELEASE edgardb_audit")

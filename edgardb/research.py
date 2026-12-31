@@ -1,6 +1,7 @@
 """Passage retrieval and section-local sequence alignment."""
 import re
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from difflib import SequenceMatcher
 from itertools import zip_longest
 
@@ -11,6 +12,32 @@ JOIN = """ FROM passage p JOIN filing f ON p.filing=f.id
            JOIN company c ON c.cik=f.cik """
 META = "p.id AS passage_id,p.section,f.id,f.form,f.filed,f.report,f.url,f.sample,c.ticker,c.name"
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
+CANDIDATE_LIMIT = 256
+
+
+@contextmanager
+def read_snapshot(db):
+    """Keep multi-statement retrieval consistent without committing caller writes."""
+    db.execute("SAVEPOINT research_read")
+    try:
+        yield
+    finally:
+        db.execute("RELEASE research_read")
+
+
+def right_basis(matrix, rank, np):
+    """Exact SVD for small matrices; seeded randomized range finder otherwise."""
+    rank = min(rank, *matrix.shape)
+    width = min(rank + 16, *matrix.shape)
+    if width == min(matrix.shape):
+        return np.linalg.svd(matrix, full_matrices=False)[2][:rank]
+    rng = np.random.default_rng(0)
+    q, _ = np.linalg.qr(matrix @ rng.standard_normal((matrix.shape[1], width)), mode="reduced")
+    # A power iteration improves separation of the leading singular subspace.
+    z, _ = np.linalg.qr(matrix.T @ q, mode="reduced")
+    q, _ = np.linalg.qr(matrix @ z, mode="reduced")
+    _, _, vt = np.linalg.svd(q.T @ matrix, full_matrices=False)
+    return vt[:rank]
 
 
 def latent(rows, query):
@@ -31,17 +58,55 @@ def latent(rows, query):
         for word, n in terms.items():
             if word in vocab:
                 matrix[i, vocab[word]] = (1+np.log(n))*(1+np.log((1+len(rows))/(1+df[word])))
-    _, _, vt = np.linalg.svd(matrix[:-1], full_matrices=False)
-    z = matrix @ vt[:min(64, max(2, len(rows)//2))].T
+    vt = right_basis(matrix[:-1], min(64, max(2, len(rows)//2)), np)
+    z = matrix @ vt.T
     z /= np.maximum(np.linalg.norm(z, axis=1, keepdims=True), 1e-10)
     scores = z[:-1] @ z[-1]
     return [(dict(r), float(score)) for r, score in zip(rows, scores) if score > 0.05]
+
+
+def _fts_rows(db, where, args, expr, limit, offset=0, body=False):
+    sql = JOIN+" JOIN corpus ON corpus.rowid=p.id "+where+" AND corpus MATCH ?"
+    text = "p.body," if body else ""
+    fields = META+","+text+"snippet(corpus,1,'','',' … ',40) excerpt,-bm25(corpus,2,1) score "
+    return [dict(x) for x in db.execute("SELECT "+fields+sql+
+            " ORDER BY score DESC,p.id,c.ticker LIMIT ? OFFSET ?", [*args, expr, limit, offset])]
+
+
+def _key(row):
+    return row["passage_id"], row["ticker"]
+
+
+def _semantic_pool(db, where, args, expr, terms):
+    """Exhaust small scopes; otherwise retrieve a bounded, filter-aware FTS pool."""
+    pool = [dict(r) for r in db.execute(
+        "SELECT "+META+",p.body"+JOIN+where+" ORDER BY p.id,c.ticker LIMIT ?",
+        [*args, CANDIDATE_LIMIT+1])]
+    if len(pool) <= CANDIDATE_LIMIT:
+        return pool, "full_scope", None
+    strict = _fts_rows(db, where, args, expr, CANDIDATE_LIMIT, body=True)
+    # Exact conjunctive hits get admission priority. Disjunctive retrieval
+    # adds partially matching passages from which LSA can learn associations.
+    broad = " OR ".join('"'+term+'"' for term in dict.fromkeys(terms))
+    slots = {_key(row): row for row in strict}
+    if len(slots) < CANDIDATE_LIMIT:
+        for row in _fts_rows(db, where, args, broad, CANDIDATE_LIMIT, body=True):
+            slots.setdefault(_key(row), row)
+            if len(slots) == CANDIDATE_LIMIT:
+                break
+    return list(slots.values()), "fts_candidates", strict
 
 
 def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
     terms = TOKEN.findall(q)
     if not terms or len(terms) > 32 or q.count('"')%2:
         raise ValueError("Use 1–32 words and balanced quotes")
+    if mode not in {"lexical", "semantic", "hybrid"}:
+        raise ValueError("Invalid search mode")
+    if mode != "lexical" and '"' in q:
+        raise ValueError("Use lexical mode for quoted phrases")
+    if not 0 <= weight <= 1:
+        raise ValueError("Weight must be between zero and one")
     parts = [TOKEN.findall(x) for x in re.findall(r'"[^"]+"|[^\s"]+', q)]
     expr = " AND ".join('"'+ " ".join(x)+'"' for x in parts if x)
     clauses, args = [], []
@@ -52,36 +117,49 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
             clauses.append(sql)
             args.append(filters[field])
     where = " WHERE "+" AND ".join(clauses or ["1"])
-    if mode == "lexical":
-        sql = JOIN+" JOIN corpus ON corpus.rowid=p.id "+where+" AND corpus MATCH ?"
-        total = db.execute("SELECT count(*)"+sql, args+[expr]).fetchone()[0]
-        query = "SELECT "+META+",snippet(corpus,1,'','',' … ',40) excerpt,-bm25(corpus,2,1) score "+sql
-        rows = [dict(x) for x in db.execute(query+" ORDER BY score DESC,p.id,c.ticker LIMIT ? OFFSET ?",
-                                             args+[expr, limit, offset])]
-    else:
-        if mode not in {"semantic", "hybrid"} or '"' in q:
-            raise ValueError("Use lexical mode for quoted phrases")
-        candidates = db.execute("SELECT "+META+",p.body"+JOIN+where+" ORDER BY p.id LIMIT 1501", args).fetchall()
-        if len(candidates) > 1500:
-            raise ValueError("Narrow semantic queries to 1,500 passages using filters")
-        ranked = sorted(latent(candidates, q), key=lambda x:-x[1])
+    retrieval = None
+    with read_snapshot(db):
+        if mode == "lexical":
+            sql = JOIN+" JOIN corpus ON corpus.rowid=p.id "+where+" AND corpus MATCH ?"
+            total = db.execute("SELECT count(*)"+sql, args+[expr]).fetchone()[0]
+            rows = _fts_rows(db, where, args, expr, limit, offset)
+        else:
+            candidates, scope, strict = _semantic_pool(db, where, args, expr, terms)
+            if mode == "hybrid" and weight > 0:
+                if strict is None:
+                    lexical = _fts_rows(db, where, args, expr, CANDIDATE_LIMIT)
+                else:
+                    # Reuse the first-stage conjunctive ranking, without exposing raw bodies.
+                    lexical = [{k: v for k, v in row.items() if k != "body"} for row in strict]
+            else:
+                lexical = []
+    # Release the SQLite snapshot before the numerical stage: a long SVD
+    # must not pin WAL pages or block checkpointing on a busy index.
+    if mode != "lexical":
+        ranked = sorted(latent(candidates, q), key=lambda x:(-x[1], *_key(x[0]))) if mode == "semantic" or weight < 1 else []
         combined = {}
         for rank, (r, score) in enumerate(ranked, 1):
             r["score"] = score if mode == "semantic" else (1-weight)/(60+rank)
             r["excerpt"] = r.pop("body")[:400]
-            combined[r["passage_id"], r["ticker"]] = r
-        if mode == "hybrid":
-            for rank, r in enumerate(search(db, q, 1500, 0, **filters)["items"], 1):
-                key = (r["passage_id"], r["ticker"])
-                r["score"] = weight/(60+rank)+combined.get(key, {}).get("score", 0)
-                combined[key] = r
-        rows = sorted((r for r in combined.values() if r["score"] > 0), key=lambda x:-x["score"])
+            combined[_key(r)] = r
+        for rank, r in enumerate(lexical, 1):
+            key = _key(r)
+            r["score"] = weight/(60+rank)+combined.get(key, {}).get("score", 0)
+            combined[key] = r
+        rows = sorted((r for r in combined.values() if r["score"] > 0),
+                      key=lambda r:(-r["score"], *_key(r)))
         total = len(rows)
         rows = rows[offset:offset+limit]
+        retrieval = dict(scope=scope, candidate_limit=CANDIDATE_LIMIT,
+                         candidates=len(candidates), lexical_candidates=len(lexical),
+                         approximate=scope != "full_scope")
     mark = re.compile("|".join(map(re.escape, sorted(set(terms), key=len, reverse=True))), re.I)
     for row in rows:
         row["highlights"] = [list(m.span()) for m in mark.finditer(row["excerpt"])]
-    return dict(total=total, items=rows, offset=offset, limit=limit, mode=mode)
+    result = dict(total=total, items=rows, offset=offset, limit=limit, mode=mode)
+    if retrieval is not None:
+        result["retrieval"] = retrieval
+    return result
 
 
 def sections(db, accession):

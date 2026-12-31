@@ -63,6 +63,11 @@ async function run(){
   w.location.hash="companies"
   await settle()
   assert.equal(d.querySelectorAll("tbody tr").length,10)
+  python("-c", "from edgardb.store import connect,save; db=connect(); save(db,320193,'synthetic-ui','10-K','2025-01-01','','url',[('Risk','cyberrisk control')]*300); db.close()")
+  w.location.hash="search?q=cyberrisk&mode=hybrid&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/ranked candidate passages/)
+  assert.match(find("main").textContent,/not an exhaustive corpus count/)
   w.location.hash="search?q=%3Csvg%20onload%3Dalert%281%29%3E"
   await settle()
   assert.equal(find("main svg"),null)

@@ -17,7 +17,7 @@ All data endpoints are GET requests under `/api/v1`. Use the developer tab to ru
 
 Pages contain `items`, `total`, `limit` and `offset`. The default limit is 20, maximum 100. Use ISO dates with inclusive boundaries. A statement window is 1–100 years of annual or quarterly data, newest first, up to four rows per year for quarterly data. The default currency is USD. CSV omits provenance, so retain a JSON export for audit work.
 
-Use `mode=lexical` with double quotes for exact token phrases. `semantic` and `hybrid` use local NumPy. `weight` between 0 and 1 sets the lexical contribution for hybrid ranking. The issuer filter matches a substring of the company name, while ticker is exact. Highlights are zero-based, end-exclusive character ranges within the excerpt.
+Use `mode=lexical` with double quotes for exact token phrases. `semantic` and `hybrid` use local NumPy. `weight` between 0 and 1 sets the lexical contribution for hybrid ranking. The issuer filter matches a substring of the company name, while ticker is exact. Highlights are zero-based, end-exclusive character ranges within the excerpt. Semantic and hybrid responses include a `retrieval` metadata object with `scope` (`full_scope` or `fts_candidates`), `candidate_limit`, `candidates`, `lexical_candidates` and `approximate`. When approximate, the total refers only to admitted ranked candidates, not a corpus-wide match count. The lexical mode remains exhaustive.
 
 Errors return an error string with HTTP 400 for invalid requests, 404 for missing records, 429 for the per-IP rolling minute limit, or 500 for an unexpected server error. API_RPM defaults to 180. Static assets are exempt. The development server is for loopback use.
 

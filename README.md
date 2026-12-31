@@ -27,7 +27,7 @@ docker compose up --build -d
 docker compose exec app edgardb demo
 ```
 
-The database lives in a named volume. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
+The database lives in a named volume. Use `edgardb audit-index` with ingestion paused to check SQLite, foreign keys and FTS postings against stored passage content without repair. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
 
 ## Load company disclosures
 
@@ -37,6 +37,7 @@ Install with `python3 -m pip install ".[server,semantic]"` in a virtual environm
 edgardb ingest AAPL MSFT --form 10-K --start 2024-01-01 --end 2025-12-31
 edgardb ingest BRK-B,NVDA --form 10-Q --form 10-Q/A --start 2025-01-01
 edgardb status
+edgardb audit-index
 edgardb search '"supply chain"' --form 10-K
 edgardb search 'artificial intelligence' --mode hybrid --ticker MSFT
 edgardb financials MSFT --period annual --years 5 --as-of 2025-12-31
@@ -105,6 +106,10 @@ FTS5 scores passages with BM25. Optional local latent semantic analysis uses a t
 
 **100 filings · 57,987 passages · 5 financial line items reconciled.** The test used a single issuer. Three lexical queries returned the first 20 results and exact counts in 2.42–10.55 ms at p95 on the warm local index. [Reproduce the run](docs/validation.md).
 
+## Scalable local retrieval
+
+Large semantic and hybrid queries no longer reject the whole corpus. A two-stage retrieval pipeline admits up to 256 filtered FTS5 candidates, prioritizes conjunctive hits, expands to disjunctive matches, projects a bounded TF-IDF matrix with seeded randomized SVD, and fuses ranks. Small scopes are exhaustive over their filtered passages. Lexical search retains exact counts. Query reads are snapshot-consistent within a request. [Design, limits and benchmark](docs/retrieval.md).
+
 ## Synthetic measurements
 
 On one Apple M2 with 16 GB memory, 400 synthetic documents produced 19,600 indexed passages. Parsing ran at 3,009 documents/s and indexing pre-parsed documents at 863 documents/s. FTS tables occupied 2,056,192 bytes. Network, SEC latency and concurrent users are excluded.
@@ -121,7 +126,7 @@ A separate eight-query evaluation on the 13 selected passages yielded nDCG@5 of 
 
 - Single-writer, single-host design. Keep it on a trusted network. The process-local request limiter provides no authentication.
 - 10-K, 10-Q, 8-K, 20-F, 6-K, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
-- Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy and at most 1,500 filtered passages.
+- Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy (except hybrid at lexical weight 1). Large scopes use bounded candidate reranking; totals are candidate counts, not exhaustive corpus matches.
 - Review [financial conventions](docs/engineering.md) before using results. Company Facts can change. A filing date cannot resolve intraday availability.
 - Use the [release checklist](docs/validation.md) for validation scope. See [the walkthrough](docs/walkthrough.md) for a short demo, notebook and deployment instructions.
 
