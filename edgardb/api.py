@@ -33,7 +33,7 @@ ROUTES = {
     "/compare":"a b ticker form first second currency",
 }
 NUMBERS = {"limit":(1, 100), "offset":(0, 1000000), "years":(1, 100), "first":(1900, 2200), "second":(1900, 2200)}
-OPTIONS = {"mode":["lexical", "semantic", "hybrid"], "period":["annual", "quarterly"],
+OPTIONS = {"mode":["lexical", "semantic", "hybrid", "vector", "ranked"], "period":["annual", "quarterly"],
            "form":sorted(ALLOWED), "format":["json", "csv"]}
 DATES = {"as_of", "start", "end"}
 

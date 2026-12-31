@@ -38,7 +38,7 @@ class Database(unittest.TestCase):
 
     def test_migration(self):
         with contextlib.closing(connect()) as db:
-            self.assertEqual(db.execute("pragma user_version").fetchone()[0], 1)
+            self.assertEqual(db.execute("pragma user_version").fetchone()[0], 2)
             self.assertEqual(db.execute("pragma integrity_check").fetchone()[0], "ok")
             self.assertEqual(db.execute("pragma foreign_key_check").fetchall(), [])
 
