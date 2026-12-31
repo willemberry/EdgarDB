@@ -4,9 +4,22 @@
 
 Search SEC disclosures, trace a financial observation to its filing and compare what an issuer changed between reporting periods. A local-first research tool with a Python client, versioned HTTP API and TypeScript workspace.
 
-**Version 0.9.0 · prerelease.** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. A separate live run indexed 100 Apple filings. [Measurements and release gates](docs/validation.md). No public service is operated by this project.
+**Version 1.0.0rc1 · release candidate (not stable).** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. A separate live run indexed 100 Apple filings. [Release candidate evidence and gates](docs/release-candidate.md) · [Earlier validation](docs/validation.md). No public service is operated by this project.
 
 ![Research workspace with the offline dataset](docs/home.png)
+
+## Verified engineering evidence
+
+| Workload | Result |
+|---|---|
+| Real SEC ingestion (earlier Apple-only run) | 100 filings, 57,987 passages |
+| Synthetic ingestion (earlier offline run) | 1,000,000 passages; 19.654 s |
+| Independent FiQA evaluation (current RC, 448 untouched test topics) | Ranked BM25 nDCG@10 **0.236403**; independent RRF 0.232886 |
+| Synthetic concurrent mixed workload (current RC) | 1–100 readers, 5 × 8 s stages, 0 observed errors |
+| Local verification | 51 Python tests; 90% line coverage (including optional neural tests) |
+
+Ranked disjunctive BM25 remains the recommended general ranked search method.
+Strict lexical mode retains phrase/AND semantics. The optional snapshot-bound MiniLM/FAISS backend is experimental: the full real-model ANN benchmark did not complete, and it is not the default retriever. See [technical design and limitations](docs/release-candidate.md) and [reviewer guide](docs/reviewer-guide.md).
 
 ## Start locally
 

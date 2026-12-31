@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0rc1 — integrated release candidate (not stable)
+
+- Add independent disjunctive BM25 and feature-hash RRF channels, bounded configurable candidate pools, per-channel rank provenance and coverage diagnostics.
+- Freeze fusion selection on FiQA development topics and report all 648 test topics, including 448 previously unexamined topics. BM25 remains recommended.
+- Add snapshot-bound optional pinned MiniLM/FAISS HNSW index, resumable batch generation, exact filtered search and guarded publication. Full real-model benchmark pending.
+- Correct filing metadata changes without discarding unaffected passage embeddings; reject accession/issuer conflicts.
+- Add rollback, corruption and publication failure tests; run progressive synthetic mixed-load stages with up to 100 readers.
+- Add an opt-in bounded SEC multi-issuer benchmark, phase instrumentation, release evidence and external-review checklist.
+
 ## Unreleased — persistent research infrastructure
 
 - Add versioned persistent vectors, captured snapshots, read-only vintage queries, and incremental compaction.

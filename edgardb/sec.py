@@ -28,6 +28,9 @@ class Client:
         self.next = 0.0
         self.lock = asyncio.Lock()
         self.directory = None
+        self.requests = 0
+        self.retries = 0
+        self.request_seconds = 0.0
 
     def read(self, url):
         with urlopen(Request(url, headers={"User-Agent":self.agent}), timeout=45) as response:
@@ -41,16 +44,21 @@ class Client:
             async with self.lock:
                 await asyncio.sleep(max(0, self.next-time.monotonic()))
                 self.next = time.monotonic()+self.interval
+            started = time.perf_counter()
+            self.requests += 1
             try:
                 return await asyncio.to_thread(self.read, url)
             except OSError as exc:
                 if attempt == 4 or isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
                     raise
+                self.retries += 1
                 delay = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
                 wait = max(2**attempt, int(delay) if delay.isdigit() else 0)
                 async with self.lock:
                     self.next = max(self.next, time.monotonic()+wait)
                 await asyncio.sleep(wait)
+            finally:
+                self.request_seconds += time.perf_counter()-started
         raise RuntimeError("No response")
 
     async def json(self, url):
@@ -62,10 +70,13 @@ class Client:
         return self.directory[1]
 
 
-async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False, max_filings=None):
+async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False, max_filings=None, observer=None):
     if max_filings is not None and max_filings < 1:
         raise ValueError("max_filings must be positive")
     attempted = 0
+    def emit(event, **fields):
+        if observer is not None:
+            observer(dict(event=event, **fields))
     client = client or Client()
     directory = await client.json(SEC+"files/company_tickers.json")
     lookup = {x["ticker"].upper():int(x["cik_str"]) for x in directory.values()}
@@ -91,8 +102,14 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
             with db:
                 if not isinstance(facts.get("facts"), dict) or int(facts.get("cik", cik)) != cik:
                     raise ValueError("Invalid Company Facts payload for "+ticker)
+                started = time.perf_counter()
+                observations = list(normalize(cik, facts))
+                extraction = time.perf_counter()-started
+                started = time.perf_counter()
                 db.execute("DELETE FROM fact WHERE cik=? AND source='companyfacts'", (cik,))
-                db.executemany("INSERT OR REPLACE INTO fact VALUES(?,?,?,?,?,?,?,?,?,?,?)", normalize(cik, facts))
+                db.executemany("INSERT OR REPLACE INTO fact VALUES(?,?,?,?,?,?,?,?,?,?,?)", observations)
+            emit("facts", ticker=ticker, observations=len(observations), extraction_seconds=extraction,
+                 persistence_seconds=time.perf_counter()-started)
         last = db.execute("SELECT last_filed FROM checkpoint WHERE cik=?", (cik,)).fetchone()
         since = start or ((date.fromisoformat(last[0])-timedelta(days=7)).isoformat() if last and last[0] and not refresh and not end and set(forms) == ALLOWED else "0001-01-01")
         until = end or date.today().isoformat()
@@ -106,14 +123,23 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
 
         async def fetch_one(a, form, filed, report, url):
             try:
+                started = time.perf_counter()
                 content = await client.get(url)
+                retrieval = time.perf_counter()-started
                 if content.lstrip().startswith("%PDF") or "Request Rate Threshold Exceeded" in content[:2000]:
                     raise ValueError("No usable primary document")
+                started = time.perf_counter()
                 parts = parse(content, form)
-                save(db, cik, a, form, filed, report, url, parts)
+                parsing = time.perf_counter()-started
+                started = time.perf_counter()
+                changed = save(db, cik, a, form, filed, report, url, parts)
+                emit("filing", ticker=ticker, accession=a, form=form, filed=filed,
+                     passages=len(parts), changed=changed, retrieval_seconds=retrieval, parsing_seconds=parsing,
+                     persistence_seconds=time.perf_counter()-started)
                 print(json.dumps(dict(ticker=ticker, id=a, passages=len(parts))), file=sys.stderr)
             except (OSError, ValueError) as exc:
                 failures.append(a)
+                emit("failure", ticker=ticker, accession=a, error=type(exc).__name__)
                 print(json.dumps(dict(id=a, error=str(exc))), file=sys.stderr)
 
         async def flush():

@@ -1,0 +1,143 @@
+"""Bounded synthetic mixed-workload stress with a writer, snapshots and audit."""
+import argparse
+import json
+import platform
+import resource
+import sqlite3
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
+
+from edgardb.finance import statements
+from edgardb.operations import compact_index, create_snapshot, verify_snapshot
+from edgardb.research import search
+from edgardb.sec import demo
+from edgardb.store import audit_index, connect, save
+from edgardb.vectors import sync_vectors
+
+TOPICS = ("debt liquidity", "tariff supply", "risk cybersecurity", "operating margin")
+
+
+def percentile(values,p):
+    values = sorted(values)
+    return round(values[min(len(values)-1, int((len(values)-1)*p))],3) if values else None
+
+
+def run(path, levels, seconds):
+    with closing(connect(path)) as db:
+        demo(db)
+        with db:
+            db.executemany("INSERT INTO company(ticker,cik,name) VALUES(?,?,?)",
+                           [(f"SYN{i}",900000+i,f"Synthetic {i}") for i in range(20)])
+        for i in range(100):
+            save(db,900000+i%20,f"synthetic-{i}","10-K","2025-01-01","","synthetic",
+                 [("Risk",f"{TOPICS[j%4]} audited item {j}") for j in range(100)])
+        initial = sync_vectors(db)
+        if not initial["complete"]:
+            sync_vectors(db,max_passages=100000)
+    reports = []
+    for readers in levels:
+        stop = threading.Event()
+        barrier = threading.Barrier(readers+1)
+        failures = []
+        timings = []
+        writes = []
+        wal = []
+        writer_ops = []
+        def reader(i):
+            values = []
+            with closing(connect(path)) as db:
+                barrier.wait()
+                j = 0
+                while not stop.is_set():
+                    start = time.perf_counter()
+                    mode = ("ranked","fusion","vector","financials")[(i+j)%4]
+                    try:
+                        if mode=="financials":
+                            result = statements(db,320193,as_of="2025-12-31")
+                            if not result:
+                                raise AssertionError("Expected demo financial observations")
+                            for row in result:
+                                for sources in row["sources"].values():
+                                    if any(s["filed"]>"2025-12-31" for s in sources):
+                                        raise AssertionError("Future observation")
+                        else:
+                            ticker = f"SYN{(i+j)%20}"
+                            result = search(db,TOPICS[(i+j)%4],mode=mode,ticker=ticker,limit=5)
+                            if not result["items"] or any(r["ticker"]!=ticker for r in result["items"]):
+                                raise AssertionError("Filter isolation or empty expected hit")
+                        values.append((mode,(time.perf_counter()-start)*1000))
+                    except Exception as exc:
+                        failures.append(f"{mode}: {type(exc).__name__}: {exc}")
+                    j += 1
+            return values
+        def writer():
+            with closing(connect(path)) as db:
+                barrier.wait()
+                i = 0
+                while not stop.is_set():
+                    start = time.perf_counter()
+                    try:
+                        save(db,900000,f"writer-{readers}-{i}","8-K","2026-01-01","","synthetic",
+                             [("Other","unrelated writer text")]*10)
+                        sync_vectors(db,max_passages=100,batch_size=32)
+                        if i%5==0:
+                            compact_index(db,merge_pages=16,vacuum_pages=0)
+                            writer_ops.append("compact")
+                        if i==0:
+                            dest=path.parent/f"snap-{readers}"
+                            create_snapshot(db,dest)
+                            verify_snapshot(dest)
+                            writer_ops.append("verified_snapshot")
+                        writes.append((time.perf_counter()-start)*1000)
+                        journal = Path(str(path)+"-wal")
+                        wal.append(journal.stat().st_size if journal.exists() else 0)
+                    except Exception as exc:
+                        failures.append(f"writer: {type(exc).__name__}: {exc}")
+                    i += 1
+                    stop.wait(.1)
+        with ThreadPoolExecutor(max_workers=readers+1) as pool:
+            started = time.perf_counter()
+            pending = [pool.submit(reader,i) for i in range(readers)]
+            write = pool.submit(writer)
+            time.sleep(seconds)
+            stop.set()
+            for task in pending:
+                timings.extend(task.result())
+            write.result()
+            elapsed=time.perf_counter()-started
+        with closing(connect(path)) as db:
+            integrity=audit_index(db)
+            coverage=db.execute("SELECT (SELECT count(*) FROM passage_vector),(SELECT count(*) FROM passage)").fetchone()
+        per_mode={}
+        for mode in ("ranked","fusion","vector","financials"):
+            vals=[ms for m,ms in timings if m==mode]
+            per_mode[mode]=dict(count=len(vals),p50_ms=percentile(vals,.5),p95_ms=percentile(vals,.95),p99_ms=percentile(vals,.99))
+        reports.append(dict(readers=readers,wall_seconds=round(elapsed,3),read_queries=len(timings),
+            queries_per_second=round(len(timings)/elapsed,3),per_mode=per_mode,writer_batches=len(writes),
+            writer_p95_ms=percentile(writes,.95),maintenance=writer_ops,
+            max_sampled_wal_bytes=max(wal,default=0),errors=len(failures),error_examples=failures[:10],
+            integrity=integrity["ok"],vector_coverage=list(coverage)))
+        print(f"Completed {readers} readers: {len(timings)} queries, {len(failures)} errors",file=__import__("sys").stderr,flush=True)
+    return dict(dataset="10,000 generated passages + bundled demo data; not SEC ingestion",
+                target_seconds_per_level=seconds,python=platform.python_version(),sqlite=sqlite3.sqlite_version,
+                platform=platform.platform(),peak_rss_platform_units=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                levels=reports)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--readers",type=int,nargs="+",default=[1,10,25,50,100])
+    p.add_argument("--seconds",type=float,default=15)
+    a=p.parse_args()
+    if not all(1<=n<=250 for n in a.readers) or len(set(a.readers))!=len(a.readers) or not 1<=a.seconds<=600:
+        p.error("Invalid bounded workload configuration")
+    with tempfile.TemporaryDirectory() as root:
+        print(json.dumps(run(Path(root)/"stress.db",a.readers,a.seconds),indent=2))
+
+
+if __name__=="__main__":
+    main()

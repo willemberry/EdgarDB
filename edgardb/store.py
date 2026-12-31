@@ -120,9 +120,19 @@ def parse(html: str, form: str) -> list[tuple[str, str]]:
 def save(db, cik, accession, form, filed, report, url, passages, sample=False):
     digest = hashlib.sha256(repr(passages).encode()).hexdigest()
     with db:
-        old = db.execute("SELECT digest,sample FROM filing WHERE id=?", (accession,)).fetchone()
-        if old and ((old["digest"] == digest and old["sample"] == sample) or sample and not old["sample"]):
+        old = db.execute("SELECT digest,sample,cik,form,filed,report,url FROM filing WHERE id=?", (accession,)).fetchone()
+        if old and sample and not old["sample"]:
             return False
+        if old and old["cik"] != cik:
+            raise ValueError("Accession already belongs to a different issuer")
+        if old and old["digest"] == digest and old["sample"] == sample:
+            metadata = (form, filed, report, url)
+            if tuple(old[k] for k in ("form", "filed", "report", "url")) == metadata:
+                return False
+            # Correct source metadata without deleting unchanged passages and vectors.
+            db.execute("UPDATE filing SET form=?,filed=?,report=?,url=?,ingested=CURRENT_TIMESTAMP WHERE id=?",
+                       (*metadata, accession))
+            return True
         if not sample:
             db.execute("DELETE FROM fact WHERE cik=? AND accession=? AND source='sample'", (cik, accession))
         db.execute("DELETE FROM filing WHERE id=?", (accession,))
