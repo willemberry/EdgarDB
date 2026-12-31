@@ -80,10 +80,10 @@ def sync_vectors(db, *, max_passages=10000, batch_size=256):
                 remaining=total-indexed, complete=indexed == total)
 
 
-def vector_search(db, q, where, args, join, meta, limit, offset):
+def vector_search(db, q, where, args, join, meta, limit, offset, *, candidate_pool=False):
     """Exact cosine ranking among available stored vectors in the filtered scope."""
     np = numpy()
-    if not 1 <= limit <= 100 or offset < 0 or limit + offset > MAX_WINDOW:
+    if not 1 <= limit <= (512 if candidate_pool else 100) or offset < 0 or limit + offset > MAX_WINDOW:
         raise ValueError(f"Vector search requires 1 <= limit <= 100 and limit + offset <= {MAX_WINDOW}")
     query = encode(q, np)
     total = indexed = 0

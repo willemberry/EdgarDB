@@ -29,11 +29,11 @@ ROUTES = {
     "/filings":"form start end "+PAGE,
     "/filings/{id}":"",
     "/filings/{id}/sections":"",
-    "/search":"q ticker company form section start end mode weight "+PAGE,
+    "/search":"q ticker company form section start end mode weight pool "+PAGE,
     "/compare":"a b ticker form first second currency",
 }
-NUMBERS = {"limit":(1, 100), "offset":(0, 1000000), "years":(1, 100), "first":(1900, 2200), "second":(1900, 2200)}
-OPTIONS = {"mode":["lexical", "semantic", "hybrid", "vector", "ranked"], "period":["annual", "quarterly"],
+NUMBERS = {"pool":(1, 512), "limit":(1, 100), "offset":(0, 1000000), "years":(1, 100), "first":(1900, 2200), "second":(1900, 2200)}
+OPTIONS = {"mode":["lexical", "semantic", "hybrid", "vector", "ranked", "fusion"], "period":["annual", "quarterly"],
            "form":sorted(ALLOWED), "format":["json", "csv"]}
 DATES = {"as_of", "start", "end"}
 
@@ -68,7 +68,7 @@ def openapi():
         if "format" in params:
             responses["200"]["content"]["text/csv"]={"schema":{"type":"string"}}
         paths[BASE+path]={"get":dict(parameters=fields, responses=responses, summary=path)}
-    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"0.9.0"}, "paths":paths}
+    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"1.0.0rc1"}, "paths":paths}
 
 
 def validate(params, allowed):

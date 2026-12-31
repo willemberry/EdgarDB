@@ -97,19 +97,51 @@ def _semantic_pool(db, where, args, expr, terms):
     return list(slots.values()), "fts_candidates", strict
 
 
-def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
+def fuse_rankings(lexical, dense, weight, k=60):
+    """Weighted reciprocal rank fusion; IDs are deduplicated across channels.
+
+    Raw scores are not comparable. Keep deterministic tie-breaking, rank
+    provenance, and the original excerpt from BM25 when available.
+    """
+    merged = {}
+    for channel, rows, share in (("lexical", lexical, weight), ("dense", dense, 1-weight)):
+        if not share:
+            continue
+        seen = set()
+        for rank, source in enumerate(rows, 1):
+            key = _key(source)
+            if key in seen:
+                continue
+            seen.add(key)
+            if key not in merged:
+                merged[key] = dict(source, score=0.0, ranks={})
+            row = merged[key]
+            row["score"] += share/(k+rank)
+            row["ranks"][channel] = rank
+    return sorted(merged.values(), key=lambda row:(-row["score"], *_key(row)))
+
+
+def search(db, q, limit=20, offset=0, mode="lexical", weight=None, pool=50, **filters):
+    if mode == "fusion":
+        q = clean(q)
     terms = TOKEN.findall(q)
     if not terms or len(terms) > 32 or q.count('"')%2:
         raise ValueError("Use 1–32 words and balanced quotes")
-    if mode not in {"lexical", "semantic", "hybrid", "vector", "ranked"}:
+    if mode not in {"lexical", "semantic", "hybrid", "vector", "ranked", "fusion"}:
         raise ValueError("Invalid search mode")
     if mode != "lexical" and '"' in q:
         raise ValueError("Use lexical mode for quoted phrases")
+    if weight is None:
+        weight = 0.97 if mode == "fusion" else 0.6
+    if not 1 <= pool <= 512:
+        raise ValueError("Pool must be between 1 and 512")
+    if mode == "fusion" and (offset < 0 or not 1 <= limit <= 100):
+        raise ValueError("Fusion requires offset >= 0 and 1 <= limit <= 100")
     if not 0 <= weight <= 1:
         raise ValueError("Weight must be between zero and one")
     parts = [TOKEN.findall(x) for x in re.findall(r'"[^"]+"|[^\s"]+', q)]
     expr = " AND ".join('"'+ " ".join(x)+'"' for x in parts if x)
-    if mode == "ranked":
+    if mode in {"ranked", "fusion"}:
         expr = " OR ".join('"'+term+'"' for term in dict.fromkeys(terms))
     clauses, args = [], []
     for field, sql in (("ticker", "c.ticker=?"), ("company", "instr(lower(c.name),lower(?))>0"),
@@ -124,6 +156,18 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
         if mode == "vector":
             from .vectors import vector_search
             rows, total, retrieval = vector_search(db, q, where, args, JOIN, META, limit, offset)
+        elif mode == "fusion":
+            from .vectors import vector_search
+            lexical = _fts_rows(db, where, args, expr, pool) if weight else []
+            dense, _, vector_info = vector_search(db, q, where, args, JOIN, META, pool, 0,
+                                                  candidate_pool=True) if weight < 1 else ([], 0, None)
+            united = fuse_rankings(lexical, dense, weight)
+            total = len(united)
+            rows = united[offset:offset+limit]
+            retrieval = dict(scope="independent_rrf", approximate=True, candidate_limit=pool,
+                             candidates=total, lexical_candidates=len(lexical), dense_candidates=len(dense),
+                             overlap=len({_key(r) for r in lexical} & {_key(r) for r in dense}),
+                             weight=weight, rrf_k=60, vector=vector_info)
         elif mode in {"lexical", "ranked"}:
             sql = JOIN+" JOIN corpus ON corpus.rowid=p.id "+where+" AND corpus MATCH ?"
             total = db.execute("SELECT count(*)"+sql, args+[expr]).fetchone()[0]

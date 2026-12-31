@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EdgarDB",
-    "version": "0.9.0"
+    "version": "1.0.0rc1"
   },
   "paths": {
     "/api/v1/health": {
@@ -1241,7 +1241,8 @@
                 "semantic",
                 "hybrid",
                 "vector",
-                "ranked"
+                "ranked",
+                "fusion"
               ]
             },
             "required": false
@@ -1253,6 +1254,16 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+            },
+            "required": false
+          },
+          {
+            "name": "pool",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 512
             },
             "required": false
           },

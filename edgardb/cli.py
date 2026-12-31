@@ -35,7 +35,7 @@ def main(argv=None):
     sync.add_argument("--max-filings", type=int, help="Bound new primary document attempts per invocation")
     find = commands.add_parser("search")
     find.add_argument("q")
-    for k in ["ticker", "form", "company", "section", "mode", "weight", "limit", "offset"]:
+    for k in ["ticker", "form", "company", "section", "mode", "weight", "pool", "limit", "offset"]:
         find.add_argument("--"+k)
     for cmd in [sync, find]:
         cmd.add_argument("--start")

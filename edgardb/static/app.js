@@ -49,7 +49,7 @@ async function home(p) {
 const input = (p, k, t, type = "text") => `<label>${t}<input type="${type}" name="${k}" value="${e(p[k])}"></label>`;
 async function results(p) {
     const forms = ["", "10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR"];
-    const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${choose(["lexical", "ranked", "semantic", "hybrid", "vector"], p.mode)}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`;
+    const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${choose(["lexical", "ranked", "semantic", "hybrid", "vector", "fusion"], p.mode)}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`;
     if (!p.q)
         return fields;
     try {
