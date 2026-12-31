@@ -5,7 +5,7 @@
 - Add filter-aware, bounded semantic and hybrid retrieval over large corpora,
   seeded randomized SVD, stable ranking and per-query read snapshots.
 - Expose candidate-scope metadata in the API and research UI.
-- Add an offline 60,000-passage scale workload for deterministic scale validation.
+- Add an offline 60,000-passage scale workload and an index audit CLI.
 
 ## Unreleased engineering changes
 

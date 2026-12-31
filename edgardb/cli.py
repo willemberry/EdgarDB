@@ -6,13 +6,13 @@ from wsgiref.simple_server import make_server
 
 from .api import application, dispatch, validate
 from .sec import demo, ingest
-from .store import connect, ALLOWED
+from .store import connect, ALLOWED, audit_index
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="edgardb")
     commands = parser.add_subparsers(dest="cmd", required=True)
-    for name in ["demo", "migrate", "status"]:
+    for name in ["demo", "migrate", "status", "audit-index"]:
         commands.add_parser(name)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8000)
@@ -41,6 +41,12 @@ def main(argv=None):
     cmd = opts.pop("cmd")
     try:
         with closing(connect()) as db:
+            if cmd == "audit-index":
+                report = audit_index(db)
+                print(json.dumps(report, indent=2))
+                if not report["ok"]:
+                    raise SystemExit(1)
+                return
             if cmd == "demo":
                 demo(db)
             if cmd == "serve":

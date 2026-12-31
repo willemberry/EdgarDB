@@ -75,3 +75,21 @@ lexical queries have 12,000 matches; hybrid returns 20 results from a
 previous real Apple ingestion workload. Network, rendering, hardware
 variation and concurrent load are excluded. Relevance needs larger
 independent judgments and recall measurements.
+
+## Audit index consistency
+
+```sh
+edgardb audit-index
+```
+
+Run with ingestion paused, because the FTS5 integrity-check command requires
+a writable connection. The command reports JSON for SQLite integrity,
+foreign-key checks and FTS5 external-content consistency, plus stored row
+counts. Successful checks exit 0; an unsuccessful report exits 1. It does not
+attempt repair or mutate committed data. If the database cannot be opened or
+read, the command can fail before emitting a complete report.
+
+FTS5's rank=1 integrity-check compares index postings with the external
+content table; a plain FTS row count cannot detect postings missing from
+that table's index. The regression suite deliberately deletes postings without
+deleting their content row and checks that the audit detects the mismatch.

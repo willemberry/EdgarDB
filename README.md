@@ -27,7 +27,7 @@ docker compose up --build -d
 docker compose exec app edgardb demo
 ```
 
-The database lives in a named volume. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
+The database lives in a named volume. Use `edgardb audit-index` with ingestion paused to check SQLite, foreign keys and FTS postings against stored passage content without repair. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
 
 ## Load company disclosures
 
@@ -37,6 +37,7 @@ Install with `python3 -m pip install ".[server,semantic]"` in a virtual environm
 edgardb ingest AAPL MSFT --form 10-K --start 2024-01-01 --end 2025-12-31
 edgardb ingest BRK-B,NVDA --form 10-Q --form 10-Q/A --start 2025-01-01
 edgardb status
+edgardb audit-index
 edgardb search '"supply chain"' --form 10-K
 edgardb search 'artificial intelligence' --mode hybrid --ticker MSFT
 edgardb financials MSFT --period annual --years 5 --as-of 2025-12-31
