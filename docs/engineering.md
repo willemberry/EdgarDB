@@ -52,6 +52,13 @@ The optional semantic path builds a filtered passage-by-term matrix with at most
 
 Hybrid mode uses weighted reciprocal rank fusion, each list contributing its weight divided by 60 plus its one-based rank. The default weights are 0.6 lexical and 0.4 semantic. Ties use passage ID and ticker. Exact phrases use lexical mode only. All database reads for one query share a savepoint snapshot; numerical work begins after the snapshot is released outside caller-owned transactions. Separate pages may still shift after a write. See [retrieval design](retrieval.md) for complexity, limitations and the reproducible scale benchmark.
 
+## Persistent infrastructure
+
+Schema v2 supports persisted feature-hash vectors, captured SQLite database vintages,
+read-only snapshot queries and bounded maintenance. These are intentionally local
+and do not imply a neural embedding service, ANN index, or retrospective historical data.
+See [advanced architecture and evaluation](advanced.md).
+
 ## Comparing disclosures
 
 A raw line diff tends to make formatting changes look like substantive edits. The parser recognizes Item 1A, Item 7 and the first part of quarterly Item 2, plus generic item labels. Unicode normalization, whitespace collapse and case folding remove common layout noise. Paragraph alignment uses matching subsequences within each section. Insertions and deletions remain visible. A replacement block is paired in order, followed by word-level alignment for highlighting.

@@ -101,7 +101,7 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
     terms = TOKEN.findall(q)
     if not terms or len(terms) > 32 or q.count('"')%2:
         raise ValueError("Use 1–32 words and balanced quotes")
-    if mode not in {"lexical", "semantic", "hybrid"}:
+    if mode not in {"lexical", "semantic", "hybrid", "vector", "ranked"}:
         raise ValueError("Invalid search mode")
     if mode != "lexical" and '"' in q:
         raise ValueError("Use lexical mode for quoted phrases")
@@ -109,6 +109,8 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
         raise ValueError("Weight must be between zero and one")
     parts = [TOKEN.findall(x) for x in re.findall(r'"[^"]+"|[^\s"]+', q)]
     expr = " AND ".join('"'+ " ".join(x)+'"' for x in parts if x)
+    if mode == "ranked":
+        expr = " OR ".join('"'+term+'"' for term in dict.fromkeys(terms))
     clauses, args = [], []
     for field, sql in (("ticker", "c.ticker=?"), ("company", "instr(lower(c.name),lower(?))>0"),
                       ("form", "f.form=?"), ("section", "instr(lower(p.section),lower(?))>0"),
@@ -119,7 +121,10 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
     where = " WHERE "+" AND ".join(clauses or ["1"])
     retrieval = None
     with read_snapshot(db):
-        if mode == "lexical":
+        if mode == "vector":
+            from .vectors import vector_search
+            rows, total, retrieval = vector_search(db, q, where, args, JOIN, META, limit, offset)
+        elif mode in {"lexical", "ranked"}:
             sql = JOIN+" JOIN corpus ON corpus.rowid=p.id "+where+" AND corpus MATCH ?"
             total = db.execute("SELECT count(*)"+sql, args+[expr]).fetchone()[0]
             rows = _fts_rows(db, where, args, expr, limit, offset)
@@ -135,7 +140,7 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=0.6, **filters):
                 lexical = []
     # Release the SQLite snapshot before the numerical stage: a long SVD
     # must not pin WAL pages or block checkpointing on a busy index.
-    if mode != "lexical":
+    if mode in {"semantic", "hybrid"}:
         ranked = sorted(latent(candidates, q), key=lambda x:(-x[1], *_key(x[0]))) if mode == "semantic" or weight < 1 else []
         combined = {}
         for rank, (r, score) in enumerate(ranked, 1):

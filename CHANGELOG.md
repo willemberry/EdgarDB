@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — persistent research infrastructure
+
+- Add versioned persistent vectors, captured snapshots, read-only vintage queries, and incremental compaction.
+- Add ranked disjunctive BM25, independently judged FiQA evaluation, and verified million-passage synthetic ingestion and concurrent stress tests.
+ 
 ## Unreleased — scalable retrieval
 
 - Add filter-aware, bounded semantic and hybrid retrieval over large corpora,

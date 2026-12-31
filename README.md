@@ -110,6 +110,18 @@ FTS5 scores passages with BM25. Optional local latent semantic analysis uses a t
 
 Large semantic and hybrid queries no longer reject the whole corpus. A two-stage retrieval pipeline admits up to 256 filtered FTS5 candidates, prioritizes conjunctive hits, expands to disjunctive matches, projects a bounded TF-IDF matrix with seeded randomized SVD, and fuses ranks. Small scopes are exhaustive over their filtered passages. Lexical search retains exact counts. Query reads are snapshot-consistent within a request. [Design, limits and benchmark](docs/retrieval.md).
 
+## Persistent research infrastructure
+
+- Versioned persistent feature-hash vector index with incremental synchronization and exact batched cosine top-k over indexed passages.
+- Captured database vintages with SQLite online backup, SHA-256 verification and read-only historical queries.
+- Bounded FTS5 segment merge, incremental vacuum where supported, and passive WAL checkpointing.
+- Disjunctive BM25 for natural-language questions alongside strict lexical search.
+- Reproducible **1,000,000-passage synthetic ingestion and concurrent read/write stress benchmark**; independent FiQA relevance judgments.
+
+[Architecture, benchmarks, methodology and operations](docs/advanced.md).
+
+On the separate 100-query FiQA confirmation sample, ranked BM25 achieved nDCG@10 0.2421, versus 0.1063 hybrid and 0.0301 persistent hash vectors. The million-passage local synthetic workload indexed in 19.654 seconds and passed a concurrent read/write stress test. See the methodology and limitations before interpreting these results.
+
 ## Synthetic measurements
 
 On one Apple M2 with 16 GB memory, 400 synthetic documents produced 19,600 indexed passages. Parsing ran at 3,009 documents/s and indexing pre-parsed documents at 863 documents/s. FTS tables occupied 2,056,192 bytes. Network, SEC latency and concurrent users are excluded.

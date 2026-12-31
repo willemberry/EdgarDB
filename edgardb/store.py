@@ -12,17 +12,36 @@ FORMS = ("10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR")
 ALLOWED = set(FORMS) | {f + "/A" for f in FORMS}
 
 
-def connect(path=None) -> sqlite3.Connection:
-    db = sqlite3.connect(path or os.getenv("EDGAR_DB", "edgar.db"), timeout=20)
+SCHEMA_VERSION = 2
+
+
+def connect(path=None, *, readonly=False) -> sqlite3.Connection:
+    path = path or os.getenv("EDGAR_DB", "edgar.db")
+    target = Path(path).resolve().as_uri()+"?mode=ro" if readonly else path
+    db = sqlite3.connect(target, timeout=20, uri=readonly)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys=ON")
-    version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version == 0:
-        db.execute("PRAGMA journal_mode=WAL")
-        db.executescript((ROOT / "001.sql").read_text())
-    elif version != 1:
-        raise RuntimeError("Unsupported schema version")
-    return db
+    try:
+        db.execute("PRAGMA foreign_keys=ON")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if readonly:
+            db.execute("PRAGMA query_only=ON")
+            if version != SCHEMA_VERSION:
+                raise RuntimeError("Snapshot schema version is unsupported")
+            return db
+        if version == 0:
+            db.execute("PRAGMA auto_vacuum=INCREMENTAL")
+            db.execute("PRAGMA journal_mode=WAL")
+            db.executescript((ROOT / "001.sql").read_text())
+            version = 1
+        if version == 1:
+            db.executescript((ROOT / "002.sql").read_text())
+            version = 2
+        if version != SCHEMA_VERSION:
+            raise RuntimeError("Unsupported schema version")
+        return db
+    except BaseException:
+        db.close()
+        raise
 
 
 def clean(value: str) -> str:

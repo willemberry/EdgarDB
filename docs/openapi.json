@@ -1239,7 +1239,9 @@
               "enum": [
                 "lexical",
                 "semantic",
-                "hybrid"
+                "hybrid",
+                "vector",
+                "ranked"
               ]
             },
             "required": false

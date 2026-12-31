@@ -1,0 +1,2345 @@
+{
+  "dataset": "BEIR FiQA test (published judgments, non-SEC community Q&A)",
+  "archive_sha256": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02",
+  "documents": 57638,
+  "test_queries": 648,
+  "evaluated": 100,
+  "seed": 2027,
+  "confirmation_seed": 2028,
+  "sample_offset": 100,
+  "k": 10,
+  "index_and_vector_seconds": 13.315,
+  "vector_index": {
+    "model": "signed-logtf-256-v1",
+    "built": 57638,
+    "indexed": 57638,
+    "total": 57638,
+    "remaining": 0,
+    "complete": true
+  },
+  "normalization": "First 32 Unicode tokens, no phrase syntax, same input for all modes",
+  "means": {
+    "lexical": {
+      "ndcg": 0.009653,
+      "recall": 0.01,
+      "mrr": 0.02125
+    },
+    "hybrid": {
+      "ndcg": 0.106318,
+      "recall": 0.1375,
+      "mrr": 0.123095
+    },
+    "vector": {
+      "ndcg": 0.030126,
+      "recall": 0.043611,
+      "mrr": 0.040929
+    },
+    "ranked": {
+      "ndcg": 0.242062,
+      "recall": 0.291968,
+      "mrr": 0.297552
+    }
+  },
+  "per_query": [
+    {
+      "qid": "10152",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.38685280723454163,
+        "recall": 1.0,
+        "mrr": 0.2
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.5,
+        "recall": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "qid": "10183",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "10267",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "10628",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "10975",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "10979",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.19519002499605084,
+        "recall": 0.25,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "qid": "10994",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "11054",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.8503449055347546,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.17723928678404774,
+        "recall": 0.5,
+        "mrr": 0.1
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "1198",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6309297535714575,
+        "recall": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "1230",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "1297",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.5,
+        "recall": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "qid": "1393",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.09546043308946735,
+        "recall": 0.16666666666666666,
+        "mrr": 0.125
+      }
+    },
+    {
+      "qid": "1736",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.16958010263680806,
+        "recall": 0.2,
+        "mrr": 0.3333333333333333
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.1208113026994942,
+        "recall": 0.2,
+        "mrr": 0.16666666666666666
+      }
+    },
+    {
+      "qid": "1819",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "1877",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "1933",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.43067655807339306,
+        "recall": 1.0,
+        "mrr": 0.25
+      },
+      "vector": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2076",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "2118",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "2296",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.2350455494144854,
+        "recall": 0.1111111111111111,
+        "mrr": 1.0
+      },
+      "ranked": {
+        "ndcg": 0.1175227747072427,
+        "recall": 0.1111111111111111,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "qid": "2348",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.33013764944712026,
+        "recall": 0.13333333333333333,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2376",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.4384201169574681,
+        "recall": 0.5,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "2385",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.23719771276929622,
+        "recall": 0.5,
+        "mrr": 0.2
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6131471927654584,
+        "recall": 0.5,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2399",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.3333333333333333,
+        "recall": 1.0,
+        "mrr": 0.14285714285714285
+      }
+    },
+    {
+      "qid": "2423",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.4123144993714363,
+        "recall": 0.2857142857142857,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2465",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "2472",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "2589",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.18154179253735267,
+        "recall": 0.3333333333333333,
+        "mrr": 0.2
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.7864724919925569,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2593",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.46927872602275644,
+        "recall": 0.3333333333333333,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "2685",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "2994",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.14126697285982898,
+        "recall": 0.3333333333333333,
+        "mrr": 0.1111111111111111
+      }
+    },
+    {
+      "qid": "3006",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3067",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3405",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3451",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3480",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.7095272044910244,
+        "recall": 0.75,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.7541985434892589,
+        "recall": 0.75,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "3500",
+      "lexical": {
+        "ndcg": 0.3026024134988135,
+        "recall": 0.16666666666666666,
+        "mrr": 1.0
+      },
+      "hybrid": {
+        "ndcg": 0.3026024134988135,
+        "recall": 0.16666666666666666,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.19526086862591915,
+        "recall": 0.3333333333333333,
+        "mrr": 0.16666666666666666
+      }
+    },
+    {
+      "qid": "3625",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3694",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6131471927654584,
+        "recall": 0.5,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "3735",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "3781",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.6240505200038379,
+        "recall": 1.0,
+        "mrr": 0.5
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6131471927654584,
+        "recall": 0.5,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "3801",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6131471927654584,
+        "recall": 0.5,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "4105",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4153",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "42",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4409",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.24573132854020638,
+        "recall": 0.3,
+        "mrr": 0.3333333333333333
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4411",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4447",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.6309297535714575,
+        "recall": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "4500",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.23719771276929622,
+        "recall": 0.5,
+        "mrr": 0.2
+      },
+      "vector": {
+        "ndcg": 0.38685280723454163,
+        "recall": 0.5,
+        "mrr": 0.5
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4767",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4775",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "4865",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5021",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5045",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "5080",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5255",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "5343",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5410",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.15642624200758548,
+        "recall": 0.3333333333333333,
+        "mrr": 0.14285714285714285
+      }
+    },
+    {
+      "qid": "5422",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.13905617951077562,
+        "recall": 0.25,
+        "mrr": 0.16666666666666666
+      }
+    },
+    {
+      "qid": "5464",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5505",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "5620",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5646",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.2960819109658652,
+        "recall": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.7039180890341347,
+        "recall": 0.6666666666666666,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "5862",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.123151194370365,
+        "recall": 0.25,
+        "mrr": 0.125
+      }
+    },
+    {
+      "qid": "5940",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "5993",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.21222636597291458,
+        "recall": 0.13333333333333333,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "603",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "6041",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.24630238874073,
+        "recall": 0.25,
+        "mrr": 0.5
+      },
+      "ranked": {
+        "ndcg": 0.6366824387328317,
+        "recall": 0.5,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "6611",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.21840743681816419,
+        "recall": 0.5,
+        "mrr": 0.16666666666666666
+      }
+    },
+    {
+      "qid": "6629",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "672",
+      "lexical": {
+        "ndcg": 0.19342640361727081,
+        "recall": 0.5,
+        "mrr": 0.125
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.17723928678404774,
+        "recall": 0.5,
+        "mrr": 0.1
+      }
+    },
+    {
+      "qid": "684",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "6909",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "6985",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.5,
+        "recall": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "qid": "7071",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.17723928678404774,
+        "recall": 0.5,
+        "mrr": 0.1
+      }
+    },
+    {
+      "qid": "7105",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.6309297535714575,
+        "recall": 1.0,
+        "mrr": 0.5
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "7279",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "7345",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "7377",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.43067655807339306,
+        "recall": 1.0,
+        "mrr": 0.25
+      }
+    },
+    {
+      "qid": "7463",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "7467",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.3333333333333333,
+        "recall": 1.0,
+        "mrr": 0.14285714285714285
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "7700",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "776",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.2528410271851774,
+        "recall": 0.25,
+        "mrr": 0.3333333333333333
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.22009176629808017,
+        "recall": 0.08333333333333333,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "7880",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "7992",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.38685280723454163,
+        "recall": 0.5,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "8017",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "852",
+      "lexical": {
+        "ndcg": 0.46927872602275644,
+        "recall": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      "hybrid": {
+        "ndcg": 0.46927872602275644,
+        "recall": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      "vector": {
+        "ndcg": 0.2960819109658652,
+        "recall": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      "ranked": {
+        "ndcg": 0.86034433104172,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "853",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "858",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "8632",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.23719771276929622,
+        "recall": 0.5,
+        "mrr": 0.2
+      }
+    },
+    {
+      "qid": "8635",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "89",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.13032376591037065,
+        "recall": 0.16666666666666666,
+        "mrr": 0.25
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.09546043308946735,
+        "recall": 0.16666666666666666,
+        "mrr": 0.125
+      }
+    },
+    {
+      "qid": "8959",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "90",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "9381",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "9556",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 1.0,
+        "recall": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "9668",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.18154179253735267,
+        "recall": 0.3333333333333333,
+        "mrr": 0.2
+      },
+      "vector": {
+        "ndcg": 0.20210734650054757,
+        "recall": 0.3333333333333333,
+        "mrr": 0.25
+      },
+      "ranked": {
+        "ndcg": 0.7039180890341347,
+        "recall": 0.6666666666666666,
+        "mrr": 1.0
+      }
+    },
+    {
+      "qid": "9737",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.15642624200758548,
+        "recall": 0.3333333333333333,
+        "mrr": 0.14285714285714285
+      },
+      "vector": {
+        "ndcg": 0.13565197343244778,
+        "recall": 0.3333333333333333,
+        "mrr": 0.1
+      },
+      "ranked": {
+        "ndcg": 0.7328286204777911,
+        "recall": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "qid": "9771",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "988",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      }
+    },
+    {
+      "qid": "9979",
+      "lexical": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "hybrid": {
+        "ndcg": 0.13905617951077562,
+        "recall": 0.25,
+        "mrr": 0.16666666666666666
+      },
+      "vector": {
+        "ndcg": 0.0,
+        "recall": 0.0,
+        "mrr": 0
+      },
+      "ranked": {
+        "ndcg": 0.3903800499921017,
+        "recall": 0.25,
+        "mrr": 1.0
+      }
+    }
+  ]
+}

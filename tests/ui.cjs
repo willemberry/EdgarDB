@@ -68,6 +68,17 @@ async function run(){
   await settle()
   assert.match(find("main").textContent,/ranked candidate passages/)
   assert.match(find("main").textContent,/not an exhaustive corpus count/)
+  w.location.hash="search?q=cyberrisk&mode=vector&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/Partial index; run vector-sync/)
+  python("-m","edgardb.cli","vector-sync")
+  w.location.hash="search?q=cyberrisk%20control&mode=vector&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/positive vector matches/)
+  assert.ok(find(".hit"))
+  w.location.hash="search?q=cyberrisk%20unseenword&mode=ranked&ticker=AAPL"
+  await settle()
+  assert.ok(find(".hit"))
   w.location.hash="search?q=%3Csvg%20onload%3Dalert%281%29%3E"
   await settle()
   assert.equal(find("main svg"),null)
