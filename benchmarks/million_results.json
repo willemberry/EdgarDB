@@ -1,0 +1,27 @@
+{
+  "dataset": "deterministic synthetic disclosures; 100 issuers, 1000 passages per filing",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "ingestion": {
+    "passages": 1000000,
+    "filings": 1000,
+    "seconds": 19.654,
+    "passages_per_second": 50880.54,
+    "verified": true
+  },
+  "concurrency": {
+    "readers": 8,
+    "writers": 1,
+    "read_queries": 80,
+    "writer_passages": 200,
+    "elapsed_seconds": 2.989,
+    "queries_per_second": 26.77,
+    "p50_ms": 272.392,
+    "p95_ms": 426.053,
+    "p99_ms": 494.127,
+    "errors": 0,
+    "post_stress_integrity": true
+  },
+  "final_db_bytes": 152023040
+}

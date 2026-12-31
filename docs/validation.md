@@ -44,7 +44,7 @@ erDiagram
 
 A ticker is not a stable issuer key. Facts may reference an accession whose document was never downloaded. The joins on CIK above are logical, not foreign keys.
 
-- Validate each successive stage on a dedicated live database. Count distinct primary filings and run `edgardb audit-index`, financial and search checks. Continue to 1,000 and then 10,000 only after inspecting errors and disk usage. Select enough tickers and use the remaining count as the cap.
+- Validate each successive stage on a dedicated live database. Count distinct primary filings and run `edgardb audit-index`, financial and search checks. Continue to 1,000 and then 10,000 live filings only after inspecting errors and disk usage. The synthetic million-passage benchmark in advanced.md does not satisfy these live gates. Select enough tickers and use the remaining count as the cap.
 - Require no unexplained statement mismatches across reviewed US and foreign issuers. Check original and amended filings at separate cutoffs.
 - Require clean Python matrix, UI, browser, Docker and dependency jobs. Verify a clean wheel install and an isolated hosted load test before stable release.
 - Keep public hosting, package publication and announcements on hold until the owner approves them.
