@@ -5,6 +5,7 @@ import re
 import sqlite3
 import unicodedata
 from html.parser import HTMLParser
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -42,6 +43,16 @@ def connect(path=None, *, readonly=False) -> sqlite3.Connection:
     except BaseException:
         db.close()
         raise
+
+
+@contextmanager
+def read_snapshot(db):
+    """A nested SQLite read transaction without committing caller writes."""
+    db.execute("SAVEPOINT edgardb_read")
+    try:
+        yield
+    finally:
+        db.execute("RELEASE edgardb_read")
 
 
 def clean(value: str) -> str:
@@ -120,6 +131,8 @@ def parse(html: str, form: str) -> list[tuple[str, str]]:
 def save(db, cik, accession, form, filed, report, url, passages, sample=False):
     digest = hashlib.sha256(repr(passages).encode()).hexdigest()
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
         old = db.execute("SELECT digest,sample,cik,form,filed,report,url FROM filing WHERE id=?", (accession,)).fetchone()
         if old and sample and not old["sample"]:
             return False

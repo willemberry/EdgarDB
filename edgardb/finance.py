@@ -1,6 +1,9 @@
 """Keep reported observations immutable across vintages and compute at read time."""
 from datetime import date
 from decimal import Decimal
+import re
+
+from .store import read_snapshot
 
 CONCEPTS = {
     "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax Revenues SalesRevenueNet Revenue",
@@ -34,9 +37,21 @@ def normalize(cik: int, payload: dict):
                             continue
                         if not all(r.get(k) for k in ("filed", "end", "accn")):
                             continue
-                        if type(r.get("val")) not in (float, int) or not Decimal(str(r["val"])).is_finite():
+                        if type(r.get("val")) not in (float, int):
+                            continue
+                        number = Decimal(str(r["val"]))
+                        if not number.is_finite() or abs(number)>Decimal("1e30"):
                             continue
                         if (key in STOCKS) == bool(r.get("start")):
+                            continue
+                        try:
+                            filed, end = date.fromisoformat(r["filed"]), date.fromisoformat(r["end"])
+                            start = date.fromisoformat(r["start"]) if r.get("start") else end
+                            if start>end or end>filed or any(r[k]!=v.isoformat() for k,v in (("filed",filed),("end",end))) or (r.get("start") and r["start"]!=start.isoformat()):
+                                continue
+                            if not re.fullmatch(r"[A-Za-z0-9-]{1,64}",r["accn"]):
+                                continue
+                        except (ValueError, TypeError):
                             continue
                         yield (cik, key, ns+":"+tag, unit, r.get("start", ""), r["end"], r["filed"],
                                r["accn"], str(r["val"]), "companyfacts", priority)
@@ -47,6 +62,14 @@ def days(end: str, start: str) -> int:
 
 
 def statements(db, cik: int, period="annual", years=5, as_of="9999-12-31", currency="USD"):
+    if period not in {"annual","quarterly"} or not 1<=years<=100 or not re.fullmatch(r"[A-Z]{3}",currency):
+        raise ValueError("Invalid financial statement parameters")
+    as_of = date.fromisoformat(as_of).isoformat()
+    with read_snapshot(db):
+        return _statements(db,cik,period,years,as_of,currency)
+
+
+def _statements(db, cik, period, years, as_of, currency):
     # Comparative contexts can revise a prior end date. The original report
     # calendar decides period membership, never the later filing's fiscal label.
     reports = db.execute("""SELECT report,form FROM filing WHERE cik=? AND filed<=?
@@ -56,7 +79,7 @@ def statements(db, cik: int, period="annual", years=5, as_of="9999-12-31", curre
     ends = sorted({r[0] for r in reports})
     raw: dict = {}
     for r in db.execute("""SELECT * FROM fact WHERE cik=? AND filed<=? AND unit IN (?,?)
-        ORDER BY filed DESC,priority,accession DESC,concept,start DESC""", (cik, as_of, currency, currency+"/shares")):
+        AND end<=? ORDER BY filed DESC,priority,accession DESC,concept,start DESC""", (cik, as_of, currency, currency+"/shares", as_of)):
         if r["unit"] != (currency+"/shares" if r["metric"] == "eps" else currency):
             continue
         key = (r["metric"], r["end"], r["start"])

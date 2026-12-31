@@ -58,6 +58,6 @@ jobs:
       - run: |
           python -m pip install pip-audit
           python -m venv /tmp/runtime
-          /tmp/runtime/bin/pip install ".[server,semantic]"
+          /tmp/runtime/bin/pip install ".[server,semantic,neural]"
           /tmp/runtime/bin/pip freeze --exclude edgardb > /tmp/runtime.txt
           pip-audit -r /tmp/runtime.txt --no-deps --disable-pip

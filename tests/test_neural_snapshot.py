@@ -1,6 +1,8 @@
 """Exercise persistent ANN publication/recovery with an offline deterministic encoder."""
 import importlib.util
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from contextlib import closing
@@ -75,6 +77,30 @@ class NeuralSnapshotTests(unittest.TestCase):
         resumed=build(self.snapshot,self.dest,self.encoder)
         self.assertEqual(resumed["new"],0)
         self.assertTrue(resumed["complete"])
+        self.assertEqual(NeuralIndex(self.snapshot,self.dest,self.encoder).manifest["count"],20)
+
+    def test_abrupt_ann_publication_resume(self):
+        script = """import os,sys
+import numpy as np
+import faiss
+from edgardb.neural import build,DIM
+class Fake:
+    def encode(self,texts):
+        v=np.zeros((len(texts),DIM),dtype="<f4")
+        v[:,0]=1
+        return v
+real=faiss.write_index
+def interrupted(index,path):
+    real(index,path)
+    os._exit(23)
+faiss.write_index=interrupted
+build(sys.argv[1],sys.argv[2],Fake())
+"""
+        result=subprocess.run([sys.executable,"-c",script,str(self.snapshot),str(self.dest)],
+                              capture_output=True,timeout=30)
+        self.assertEqual(result.returncode,23,result.stderr.decode())
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(build(self.snapshot,self.dest,self.encoder)["new"],0)
         self.assertEqual(NeuralIndex(self.snapshot,self.dest,self.encoder).manifest["count"],20)
 
     def test_reject_changed_source_and_invalid_model(self):

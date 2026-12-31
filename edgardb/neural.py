@@ -8,6 +8,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from threading import Lock
 
 from .operations import DB_NAME, sha256_file, verify_snapshot
 from .store import connect
@@ -175,8 +176,11 @@ class NeuralIndex:
         if self.index.ntotal!=self.manifest["count"] or self.index.d!=DIM:
             raise ValueError("ANN index coverage/dimension mismatch")
         self.graph=self.faiss.downcast_index(self.index.index)
+        self.search_lock=Lock()
 
     def rank(self,query,*,limit=10,ef=64,exact=False,ticker=None,form=None,end=None):
+        if not isinstance(query,str) or not query.strip() or len(query)>4096:
+            raise ValueError("Invalid neural query length")
         if not 1<=limit<=100 or not 1<=ef<=1024:
             raise ValueError("Invalid neural search window")
         np=self.np
@@ -203,8 +207,9 @@ class NeuralIndex:
                         scored=sorted(scored,key=lambda s:(-s[0],s[1]))[:limit]
                 algorithm="exact"
             else:
-                self.graph.hnsw.efSearch=max(ef,limit)
-                scores,ids=self.index.search(q,limit)
+                with self.search_lock:
+                    self.graph.hnsw.efSearch=max(ef,limit)
+                    scores,ids=self.index.search(q,limit)
                 scored=[(float(s),int(i)) for s,i in zip(scores[0],ids[0]) if i!=-1]
                 algorithm="hnsw"
             result=[]
@@ -216,7 +221,8 @@ class NeuralIndex:
                                [*params,pid]).fetchone()
                 if row:
                     result.append(dict(row,score=score))
-            return dict(model=MODEL,algorithm=algorithm,coverage=self.manifest["count"],items=result)
+            return dict(model=MODEL,algorithm=algorithm,coverage=self.manifest["count"],
+                        ef_search=max(ef,limit) if algorithm=="hnsw" else None,items=result)
 
 
 def main():

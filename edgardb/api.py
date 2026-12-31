@@ -15,6 +15,7 @@ from urllib.parse import parse_qsl
 from .finance import FIELDS, RATIOS, statements
 from .research import search, sections, compare
 from .store import connect, ROOT, ALLOWED
+from .admission import ReadAdmission
 
 BASE = "/api/v1"
 PAGE = "limit offset"
@@ -68,7 +69,7 @@ def openapi():
         if "format" in params:
             responses["200"]["content"]["text/csv"]={"schema":{"type":"string"}}
         paths[BASE+path]={"get":dict(parameters=fields, responses=responses, summary=path)}
-    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"1.0.0rc1"}, "paths":paths}
+    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"1.0.0rc2"}, "paths":paths}
 
 
 def validate(params, allowed):
@@ -206,13 +207,14 @@ class Limit:
 
 
 limiter = Limit(int(os.getenv("API_RPM", "180")))
+admission = ReadAdmission(int(os.getenv("API_READ_SLOTS", "2")), int(os.getenv("API_READ_QUEUE", "250")))
 ASSETS = {"/":("index.html", "text/html"), "/app.js":("app.js", "text/javascript"), "/style.css":("style.css", "text/css")}
 
 
 def response(path, query="", ip="local"):
     mime = "application/json"
     try:
-        if len(query) > 8192:
+        if len(query) > 8192 or len(path) > 1024:
             raise ValueError("Query too long")
         if path in ASSETS:
             file, mime = ASSETS[path]
@@ -224,13 +226,16 @@ def response(path, query="", ip="local"):
         else:
             if not path.startswith(BASE+"/"):
                 raise LookupError("Unknown path")
-            with closing(connect()) as db:
-                pairs = parse_qsl(query, max_num_fields=25, keep_blank_values=True)
-                if len(dict(pairs)) != len(pairs):
-                    raise ValueError("Duplicate parameter")
-                db.execute("PRAGMA query_only=ON")
-                db.execute("BEGIN")
-                obj = dispatch(db, path[len(BASE):], dict(pairs))
+            pairs = parse_qsl(query, max_num_fields=25, keep_blank_values=True)
+            if len(dict(pairs)) != len(pairs):
+                raise ValueError("Duplicate parameter")
+            with admission.slot(timeout=5) as granted:
+                if not granted:
+                    return 429, mime, b'{"error":"Read capacity reached; retry later"}'
+                with closing(connect()) as db:
+                    db.execute("PRAGMA query_only=ON")
+                    db.execute("BEGIN")
+                    obj = dispatch(db, path[len(BASE):], dict(pairs))
         if isinstance(obj, str):
             return 200, "text/csv", obj.encode()
         return 200, mime, json.dumps(obj, allow_nan=False).encode()

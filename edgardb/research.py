@@ -1,28 +1,21 @@
 """Passage retrieval and section-local sequence alignment."""
 import re
 from collections import Counter, defaultdict
-from contextlib import contextmanager
 from difflib import SequenceMatcher
 from itertools import zip_longest
 
 from .finance import statements
-from .store import clean
+from .store import clean, read_snapshot
 
 JOIN = """ FROM passage p JOIN filing f ON p.filing=f.id
            JOIN company c ON c.cik=f.cik """
 META = "p.id AS passage_id,p.section,f.id,f.form,f.filed,f.report,f.url,f.sample,c.ticker,c.name"
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 CANDIDATE_LIMIT = 256
-
-
-@contextmanager
-def read_snapshot(db):
-    """Keep multi-statement retrieval consistent without committing caller writes."""
-    db.execute("SAVEPOINT research_read")
-    try:
-        yield
-    finally:
-        db.execute("RELEASE research_read")
+MAX_FILING_PASSAGES = 15000
+MAX_FILING_CHARS = 8000000
+MAX_ALIGNMENT_PAIRS = 3000000
+MAX_WORD_PAIRS = 10000000
 
 
 def right_basis(matrix, rank, np):
@@ -122,6 +115,8 @@ def fuse_rankings(lexical, dense, weight, k=60):
 
 
 def search(db, q, limit=20, offset=0, mode="lexical", weight=None, pool=50, **filters):
+    if not isinstance(q, str) or len(q)>256 or not 1<=limit<=100 or not 0<=offset<=1000000:
+        raise ValueError("Invalid search size or pagination")
     if mode == "fusion":
         q = clean(q)
     terms = TOKEN.findall(q)
@@ -212,6 +207,14 @@ def search(db, q, limit=20, offset=0, mode="lexical", weight=None, pool=50, **fi
 
 
 def sections(db, accession):
+    with read_snapshot(db):
+        return _sections(db, accession)
+
+
+def _sections(db, accession):
+    count, chars = db.execute("SELECT count(*),coalesce(sum(length(body)),0) FROM passage WHERE filing=?", (accession,)).fetchone()
+    if count > MAX_FILING_PASSAGES or chars > MAX_FILING_CHARS:
+        raise ValueError("Filing exceeds interactive reader budget; use passage search")
     result = defaultdict(list)
     for row in db.execute("SELECT id,section,body FROM passage WHERE filing=? ORDER BY id", (accession,)):
         result[row["section"]].append(dict(id=row["id"], text=row["body"]))
@@ -222,13 +225,21 @@ def canonical(text):
     return re.sub(r"\s+", " ", clean(text).casefold()).rstrip(".")
 
 
-def align(old, new):
+def align(old, new, budget=None):
+    if budget is None:
+        budget = [MAX_ALIGNMENT_PAIRS, MAX_WORD_PAIRS]
+    budget[0] -= len(old)*len(new)
+    if budget[0] < 0:
+        raise ValueError("Comparison exceeds passage alignment budget; use passage search")
     left, right = [canonical(s) for s in old], [canonical(s) for s in new]
     for tag, i, j, k, l in SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
         if tag == "equal":
             continue
         for a, b in zip_longest(old[i:j], new[k:l], fillvalue=""):
             words_a, words_b = a.split(), b.split()
+            budget[1] -= len(words_a)*len(words_b)
+            if budget[1] < 0:
+                raise ValueError("Comparison exceeds word alignment budget; use passage search")
             edits = SequenceMatcher(None, words_a, words_b).get_opcodes()
             yield dict(kind="added" if not a else "removed" if not b else "changed",
                        before=[[" ".join(words_a[u:v]), t != "equal"] for t, u, v, _, _ in edits if u < v],
@@ -236,6 +247,11 @@ def align(old, new):
 
 
 def compare(db, a, b, currency="USD"):
+    with read_snapshot(db):
+        return _compare(db, a, b, currency)
+
+
+def _compare(db, a, b, currency):
     if a == b:
         raise ValueError("Select two different filings")
     old, new = [db.execute("SELECT * FROM filing WHERE id=?", (key,)).fetchone() for key in (a, b)]
@@ -245,8 +261,9 @@ def compare(db, a, b, currency="USD"):
         raise ValueError("Select filings from the same issuer and form family")
     x, y = sections(db, a), sections(db, b)
     changes = {}
+    budget = [MAX_ALIGNMENT_PAIRS, MAX_WORD_PAIRS]
     for name in dict.fromkeys([*x, *y]):
-        changes[name] = list(align(*[[r["text"] for r in group.get(name, [])] for group in (x, y)]))
+        changes[name] = list(align(*[[r["text"] for r in group.get(name, [])] for group in (x, y)], budget=budget))
     def snapshot(f):
         period = "quarterly" if f["form"].startswith("10-Q") else "annual"
         rows = statements(db, f["cik"], period, 100, f["filed"], currency)

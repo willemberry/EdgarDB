@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edgardb"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "A local SEC filing index and point-in-time financial research API"
 requires-python = ">=3.10"
 license = "Apache-2.0"

@@ -199,9 +199,9 @@ class Fake:
             return {"facts":{}}
         batch = {"form":["10-Q", "4"], "reportDate":["2024-03-31"], "filingDate":["2024-04-20", "2024-04-21"],
                  "accessionNumber":["123"], "primaryDocument":["abc.htm"]}
-        if url.endswith("old.json"):
+        if url.endswith("CIK0000000042-submissions-001.json"):
             return dict(batch, accessionNumber=["122"], filingDate=["2023-04-20", "2023-04-21"])
-        return {"name":"ABC", "filings":{"recent":batch, "files":[{"name":"old.json", "filingTo":"2023-05-01", "filingFrom":"2023-01-01"}]}}
+        return {"name":"ABC", "filings":{"recent":batch, "files":[{"name":"CIK0000000042-submissions-001.json", "filingTo":"2023-05-01", "filingFrom":"2023-01-01"}]}}
 
     async def get(self, url):
         self.urls.append(url)
@@ -236,7 +236,7 @@ class Pipeline(unittest.IsolatedAsyncioTestCase):
                 Client()
         with patch.dict(os.environ, SEC_USER_AGENT="Unit test team contact@test.invalid", SEC_RPS="8"):
             c = Client()
-            with patch("edgardb.sec.urlopen", side_effect=[OSError(), io.BytesIO(b'{"value": 4}')]), patch("asyncio.sleep") as pause:
+            with patch.object(c.opener, "open", side_effect=[OSError(), io.BytesIO(b'{"value": 4}')]), patch("asyncio.sleep") as pause:
                 self.assertEqual((await c.json("https://data.sec.gov/test"))["value"], 4)
                 self.assertGreaterEqual(pause.await_count, 3)
             with patch.dict(os.environ, SEC_RPS="11"):

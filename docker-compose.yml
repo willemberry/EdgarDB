@@ -7,6 +7,8 @@ services:
       SEC_USER_AGENT: ${SEC_USER_AGENT:-}
       SEC_RPS: ${SEC_RPS:-3}
       API_RPM: ${API_RPM:-180}
+      API_READ_SLOTS: ${API_READ_SLOTS:-2}
+      API_READ_QUEUE: ${API_READ_QUEUE:-250}
     volumes:
       - index:/data
 volumes:

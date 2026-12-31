@@ -9,7 +9,7 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from edgardb.sec import Client, ingest
+from edgardb.sec import AccessDenied, Client, ingest
 from edgardb.store import audit_index, connect
 
 ISSUERS = "AAPL MSFT NVDA AMZN GOOGL META JPM BAC GS WMT COST XOM CVX UNH JNJ PFE CAT GE UPS KO".split()
@@ -40,6 +40,10 @@ async def run(args):
                 try:
                     await ingest(db,[ticker],start=args.start,end=args.end,forms=FORMS,client=client,
                                  max_filings=remaining,observer=emit)
+                except AccessDenied:
+                    emit(dict(event="issuer_failure",ticker=ticker,error="AccessDenied"))
+                    rows.append(dict(ticker=ticker,before=before,after=issuer_counts(ticker),error="AccessDenied"))
+                    break
                 except (ValueError,OSError,RuntimeError) as exc:
                     error=type(exc).__name__
                     emit(dict(event="issuer_failure",ticker=ticker,error=error))

@@ -18,7 +18,15 @@ const choose = (list: string[], selected: string) => list.map(x => `<option ${se
 const label = (s: string) => s.replaceAll("_", " ").replace(/^./, x => x.toUpperCase()).replace("Eps", "Diluted EPS").replace("Roe", "ROE").replace("Fcf", "FCF")
 const title = (small: string, big: string) => `<div class="eyebrow">${e(small)}</div><h1>${e(big)}</h1>`
 const empty = (s = "No matches. Try another filter.") => `<p class="notice">${e(s)}</p>`
-const source = (f: Filing) => `<a href="${e(f.url)}" target="_blank" rel="noopener">Original SEC filing ↗</a>`
+function secLink(raw: string, label: string) {
+  try {
+    const u = new URL(raw)
+    if (u.protocol === "https:" && ["www.sec.gov", "data.sec.gov"].includes(u.host) && !u.username && !u.password)
+      return `<a href="${e(u.href)}" target="_blank" rel="noopener noreferrer">${e(label)}</a>`
+  } catch {}
+  return e(label) + " (source unavailable)"
+}
+const source = (f: Filing) => secLink(f.url,"Original SEC filing ↗")
 const profile = (s: string) => `<a class="ticker" href="${url("company", { ticker: s })}">${e(s)}</a>`
 const sample = (flag: number) => flag ? empty("Selected excerpts and transcribed figures only. Open the SEC filing for the full disclosure.") : ""
 let generation = 0
@@ -52,10 +60,18 @@ async function home(p: Params) {
   <section class="stats">${["companies", "filings", "passages", "observations"].map(k => `<div>${label(k)}<strong>${stats[k].toLocaleString()}</strong></div>`).join("")}</section>
   <div class="row"><h2>Recently indexed</h2><small>${stats.samples ? stats.samples + " sample filings" : "Local index"}</small></div>${filings(page.items)}${pager("home", p, page)}`
 }
+const retrievalModes = [
+  ["lexical", "BM25 · all terms / phrases"],
+  ["ranked", "BM25 · ranked (recommended)"],
+  ["semantic", "Local SVD · experimental"],
+  ["hybrid", "SVD fusion · experimental"],
+  ["vector", "Feature-hash cosine · experimental"],
+  ["fusion", "Independent rank fusion · experimental"],
+]
 const input = (p: Params, k: string, t: string, type = "text") => `<label>${t}<input type="${type}" name="${k}" value="${e(p[k])}"></label>`
 async function results(p: Params) {
   const forms = ["", "10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR"]
-  const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${choose(["lexical", "ranked", "semantic", "hybrid", "vector", "fusion"], p.mode)}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`
+  const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${retrievalModes.map(([value,label])=>`<option value="${value}" ${(p.mode||"lexical")===value?"selected":""}>${e(label)}</option>`).join("")}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`
   if (!p.q) return fields
   try {
     const [matches, data] = await Promise.all([get<Page<Company>>("companies", { q: p.q, limit: "5" }), get<Page<Hit>>("search", p)])
@@ -72,7 +88,7 @@ function number(v: number | null | undefined, k: string) {
 function cell(r: Row, k: string) {
   const v = number(r.values[k], k)
   if (v === "—") return v
-  return `<details><summary>${v}</summary>${r.sources[k].map(s => `<a href="${e(s.url)}">${e(s.concept)} · ${e(s.value)} · ${e(s.filed)}</a>`).join("<br>")}</details>`
+  return `<details><summary>${v}</summary>${r.sources[k].map(s => secLink(s.url,`${s.concept} · ${s.value} · ${s.filed}`)).join("<br>")}</details>`
 }
 function chart(rows: Row[], metric: string) {
   const data = rows.slice().reverse().filter(r => r.values[metric] != null)

@@ -5,15 +5,45 @@ import os
 import re
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import urlsplit
 
 from .finance import normalize
 from .store import ALLOWED, ROOT, parse, save
 
 DATA = "https://data.sec.gov/"
 SEC = "https://www.sec.gov/"
+
+
+class AccessDenied(RuntimeError):
+    """Stop the entire import when SEC fair-access protection signals denial."""
+
+
+def sec_url(url):
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc not in {"www.sec.gov", "data.sec.gov"}:
+        raise ValueError("Only SEC HTTPS endpoints are allowed")
+    return url
+
+
+class SECRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return super().redirect_request(req, fp, code, msg, headers, sec_url(newurl))
+
+
+def retry_delay(header):
+    if not header:
+        return 0
+    if header.isdigit():
+        return int(header)
+    try:
+        stamp=parsedate_to_datetime(header)
+        return max(0,(stamp-datetime.now(timezone.utc)).total_seconds())
+    except (ValueError,TypeError,OverflowError):
+        return 0
 
 
 class Client:
@@ -31,29 +61,48 @@ class Client:
         self.requests = 0
         self.retries = 0
         self.request_seconds = 0.0
+        self.denied = False
+        self.opener = build_opener(SECRedirect())
 
     def read(self, url):
-        with urlopen(Request(url, headers={"User-Agent":self.agent}), timeout=45) as response:
+        with self.opener.open(Request(sec_url(url), headers={"User-Agent":self.agent}), timeout=45) as response:
             data = response.read(100_000_001)
             if len(data) > 100_000_000:
                 raise ValueError("Response exceeds 100 MB")
-            return data.decode("utf-8", errors="replace")
+            text=data.decode("utf-8", errors="replace")
+            if "Request Rate Threshold Exceeded" in text[:2000]:
+                raise AccessDenied("SEC access protection page; stop and review fair access")
+            return text
 
     async def get(self, url):
         for attempt in range(5):
             async with self.lock:
                 await asyncio.sleep(max(0, self.next-time.monotonic()))
+                if self.denied:
+                    raise AccessDenied("SEC access protection stopped this import")
                 self.next = time.monotonic()+self.interval
             started = time.perf_counter()
             self.requests += 1
             try:
                 return await asyncio.to_thread(self.read, url)
+            except AccessDenied:
+                self.denied=True
+                raise
             except OSError as exc:
+                if isinstance(exc, HTTPError) and (exc.code == 403 or exc.code == 429 and attempt == 4):
+                    self.denied = True
+                    raise AccessDenied(f"SEC returned HTTP {exc.code}; stop and review fair access") from exc
                 if attempt == 4 or isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
                     raise
                 self.retries += 1
                 delay = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
-                wait = max(2**attempt, int(delay) if delay.isdigit() else 0)
+                wait = max(2**attempt,retry_delay(delay))
+                # A long server-requested pause must not be shortened. Stop
+                # this bounded run rather than repeatedly retrying or sleeping
+                # indefinitely. The operator can resume after the interval.
+                if wait>60:
+                    self.denied=True
+                    raise AccessDenied("SEC retry interval exceeds benchmark budget; resume later") from exc
                 async with self.lock:
                     self.next = max(self.next, time.monotonic()+wait)
                 await asyncio.sleep(wait)
@@ -116,9 +165,12 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
         batches = [sub["filings"]["recent"]]
         for page in sub["filings"].get("files", []):
             if page["filingTo"] >= since and page["filingFrom"] <= until:
+                if not re.fullmatch(r"CIK[0-9]+-submissions-[0-9]+\.json", page["name"]):
+                    raise ValueError("Invalid SEC submission page name")
                 batches.append(DATA+"submissions/"+page["name"])
         high = None
         pending = []
+        seen = set()
         previous_failures = len(failures)
 
         async def fetch_one(a, form, filed, report, url):
@@ -165,7 +217,14 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
                 if not since <= filed <= until:
                     continue
                 high = max(high or filed, filed)
-                if not refresh and db.execute("SELECT 1 FROM filing WHERE id=? AND sample=0", (a,)).fetchone():
+                if a in seen:
+                    continue
+                seen.add(a)
+                previous = db.execute("SELECT cik,sample FROM filing WHERE id=?", (a,)).fetchone()
+                if previous and previous["cik"]!=cik:
+                    failures.append(a+" conflicting issuer")
+                    continue
+                if not refresh and previous and not previous["sample"]:
                     continue
                 if max_filings is not None and attempted >= max_filings:
                     break
