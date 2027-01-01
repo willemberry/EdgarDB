@@ -11,7 +11,7 @@
 | Packages | Locally built RC2 wheel and sdist; installed fresh wheel into isolated runtime, migrated twice, loaded demo, searched, audited index and passed pip check outside source tree. Docker verified by CI, not local Docker. |
 | UI | Offline demo clearly identified. Genuine Apple database exercised using the Node DOM integration harness (financial history, search/filter, highlights, reader, links and comparison); local Chromium binary unavailable, packaged offline E2E passed on GitHub. Genuine-data live browser E2E still requires a local browser. |
 | Retrieval | Actual pinned MiniLM with telemetry disabled and kernel network restriction; development/validation/test split; raw results, exact versus approximation, negative result retained. Restricted FiQA subset only. Full neural/SEC relevance gates remain open. BM25 recommended. |
-| Performance | 1–250 mixed concurrent readers, paired admission comparison, repeat and 5-minute soak evidence. No observed errors under those workloads. 30-minute dedicated soak remains open. |
+| Performance | 1–250 mixed concurrent readers, paired admission comparison, repeat and 5-minute soak evidence. No observed errors under those workloads. 30-minute synthetic run completed on the RC2 baseline. See BENCHMARKS.md for RSS growth. |
 | Financial integrity | 950 genuine filings, 612,412 passages, 20 Company Facts identities and 19 primary-document issuers. 6/6 selected values correspond to original primary filing rows; 41,724 fact observations audited, one impossible legacy date ordering retained in raw report. Read guard and normalization tests pass. XOM mapping and 1,000/1M targets remain open. See [BENCHMARKS.md](../BENCHMARKS.md). |
 | Security | Dependency audit for freshly resolved extras (30 packages) and locked Node tree reported no known vulnerabilities. No secret committed; trusted local service only. Not a third-party audit. |
 | Human review | Required; not performed or implied. |
@@ -41,7 +41,7 @@ No automated review can assert that all undiscovered high-severity defects are a
 
 - [ ] Inspect the final diff, commit ancestry of PRs #1–3, author attribution and required branch checks.
 - [ ] Rebuild wheel/sdist, inspect package contents/license, verify hashes, clean install on supported systems, repeat schema migration on a backed-up pre-v2 database.
-- [ ] Verify WAL snapshot/rollback on termination, index rebuild/verification, and failure recovery; evaluate concurrent reads/writes and 30-minute dedicated soak.
+- [ ] Verify WAL snapshot/rollback on termination, index rebuild/verification, and failure recovery; evaluate concurrent reads/writes and 30-minute soak results and memory growth.
 - [ ] Independently compare selected SEC filing tables to JSON provenance; check fiscal context, amendments, duplicated accessions, unavailable data, dates and sample labels.
 - [ ] Reproduce FiQA splits, verify qrels eligibility, inspect per-query failures, test full-corpus and SEC-labeled retrieval before broad neural claims.
 - [ ] Exercise actual live corpus in browser with search, filters, loading/empty/error states and comparison. Check keyboard/accessibility and deployment restrictions.

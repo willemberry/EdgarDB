@@ -27,3 +27,7 @@ The event manifest counts 950 distinct primary accessions and 612,412 passages. 
 ## Reproducibility and future work
 
 From the repository root run `PYTHONPATH=. python benchmarks/edgarbench.py > /tmp/pilot.json`, then `diff research/pilot.json /tmp/pilot.json`. The harness checks row digests and corpus totals. Use the [existing passage evaluator](../benchmarks/evaluate_sec_qrels.py) with independently graded passages from a frozen snapshot for the next phase. Expand toward 500 questions covering events, risk, MD&A, amendments and historical comparisons. Freeze issuer families and paraphrase clusters before evaluation. Compare alternative engines only with identical eligible corpora and query budgets.
+
+## Sustained workload
+
+The [30-minute RC2 baseline](soak.json) completed 782,498 mixed reads with 100 readers, two active slots and 11,475 concurrent write batches. Integrity checks passed with zero recorded errors. The growing corpus and unbounded timing sample list confound RSS measurements. See [reproduction instructions](../BENCHMARKS.md#follow-up-30-minute-run). This run predates the history extension.

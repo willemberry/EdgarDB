@@ -124,3 +124,9 @@ SQLite backup of the completed live database, single warm reader, first 20 passa
 | risk factors / 10-Q | 26,211 | 82.829 | 90.113 | 95.185 |
 
 [Raw samples](benchmarks/rc2/live-query.json). Reproduce against a paused database or verified backup: `PYTHONPATH=. python benchmarks/live_queries.py /path/sec.sqlite`. This rank-and-count workload depends on query selectivity and corpus size.
+
+## Follow-up 30-minute run
+
+[Raw report](research/soak.json). Started on RC2 commit 71ab8f8, before the subsequent research extensions. This supersedes the earlier duration gap. Run from the repository root with `OPENBLAS_NUM_THREADS=1 PYTHONPATH=. python benchmarks/stress_release.py --readers 100 --slots 2 --seconds 1800`.
+
+The generated mixed workload ran for 1,800.282 seconds, with 782,498 reads (434.653 QPS), 11,475 writer batches, zero observed errors and complete 124,763/124,763 vector coverage. Final integrity passed. Ranked p50/p95/p99 including queueing was 226.339/284.935/337.600 ms. Queue p95 was 278.163 ms. Writer p95 was 101.308 ms. The database reached 187,621,376 bytes and peak sampled WAL was 18,560,632 bytes. RSS grew from 54,228 to 414,708 KiB with a sampled peak of 435,028 KiB. The growing corpus and retained timing samples confound leak detection. Repeat with fixed corpus and bounded histograms before claiming steady memory. This in-process run uses no HTTP timeout and one verified snapshot. No production load claim.
