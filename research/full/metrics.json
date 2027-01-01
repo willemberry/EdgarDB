@@ -1,0 +1,207 @@
+{
+  "dataset": "BEIR FiQA deterministic uniform document subset; conditional relevance",
+  "documents": 57638,
+  "archive_sha256": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02",
+  "corpus_seed": 7100,
+  "topic_seed": 7101,
+  "model": "all-MiniLM-L6-v2:1110a243fdf4706b3f48f1d95db1a4f5529b4d41:quint8-avx2:mean128",
+  "train_topics": 80,
+  "train_grid": {
+    "0.25": {
+      "ndcg5": 0.406948,
+      "ndcg10": 0.451985,
+      "ndcg20": 0.478095,
+      "recall10": 0.549259,
+      "recall50": 0.6935,
+      "recall100": 0.729902,
+      "mrr10": 0.498001,
+      "candidate_recall": 0.729902
+    },
+    "0.5": {
+      "ndcg5": 0.390193,
+      "ndcg10": 0.420585,
+      "ndcg20": 0.446766,
+      "recall10": 0.491518,
+      "recall50": 0.695702,
+      "recall100": 0.7478,
+      "mrr10": 0.469628,
+      "candidate_recall": 0.7478
+    },
+    "0.75": {
+      "ndcg5": 0.379808,
+      "ndcg10": 0.403894,
+      "ndcg20": 0.418256,
+      "recall10": 0.462131,
+      "recall50": 0.552892,
+      "recall100": 0.569559,
+      "mrr10": 0.467431,
+      "candidate_recall": 0.569559
+    },
+    "0.9": {
+      "ndcg5": 0.348235,
+      "ndcg10": 0.365892,
+      "ndcg20": 0.383022,
+      "recall10": 0.414503,
+      "recall50": 0.556518,
+      "recall100": 0.569559,
+      "mrr10": 0.426091,
+      "candidate_recall": 0.569559
+    }
+  },
+  "frozen_weight": 0.25,
+  "ef_requested": 64,
+  "ef_search": 100,
+  "validation": {
+    "total_topics": 500,
+    "eligible_topics": 500,
+    "evaluated_topics": 500,
+    "methods": {
+      "bm25": {
+        "ndcg5": 0.220954,
+        "ndcg10": 0.236711,
+        "ndcg20": 0.257127,
+        "recall10": 0.2849,
+        "recall50": 0.434044,
+        "recall100": 0.498974,
+        "mrr10": 0.293516,
+        "candidate_recall": 0.498974
+      },
+      "exact": {
+        "ndcg5": 0.351202,
+        "ndcg10": 0.377158,
+        "ndcg20": 0.401465,
+        "recall10": 0.448285,
+        "recall50": 0.627888,
+        "recall100": 0.698319,
+        "mrr10": 0.450119,
+        "candidate_recall": 0.698319
+      },
+      "hnsw": {
+        "ndcg5": 0.351202,
+        "ndcg10": 0.377158,
+        "ndcg20": 0.401764,
+        "recall10": 0.448285,
+        "recall50": 0.625138,
+        "recall100": 0.692653,
+        "mrr10": 0.450119,
+        "candidate_recall": 0.692653
+      },
+      "fusion": {
+        "ndcg5": 0.346642,
+        "ndcg10": 0.379003,
+        "ndcg20": 0.404291,
+        "recall10": 0.46237,
+        "recall50": 0.637888,
+        "recall100": 0.692653,
+        "mrr10": 0.44359,
+        "candidate_recall": 0.692653
+      }
+    },
+    "latency": {
+      "bm25": {
+        "p50_ms": 178.649,
+        "p95_ms": 293.957,
+        "p99_ms": 333.493
+      },
+      "exact": {
+        "p50_ms": 136.307,
+        "p95_ms": 153.309,
+        "p99_ms": 186.214
+      },
+      "hnsw": {
+        "p50_ms": 7.06,
+        "p95_ms": 10.472,
+        "p99_ms": 13.032
+      },
+      "fusion": {
+        "p50_ms": 186.58,
+        "p95_ms": 302.847,
+        "p99_ms": 342.058
+      }
+    },
+    "approximation": {
+      "recall10": 0.9956,
+      "recall100": 0.96666
+    }
+  },
+  "held_out": {
+    "total_topics": 648,
+    "eligible_topics": 648,
+    "evaluated_topics": 648,
+    "methods": {
+      "bm25": {
+        "ndcg5": 0.212628,
+        "ndcg10": 0.234585,
+        "ndcg20": 0.255956,
+        "recall10": 0.29466,
+        "recall50": 0.44664,
+        "recall100": 0.517105,
+        "mrr10": 0.292013,
+        "candidate_recall": 0.517105
+      },
+      "exact": {
+        "ndcg5": 0.336694,
+        "ndcg10": 0.360572,
+        "ndcg20": 0.385984,
+        "recall10": 0.423317,
+        "recall50": 0.599668,
+        "recall100": 0.677938,
+        "mrr10": 0.437996,
+        "candidate_recall": 0.677938
+      },
+      "hnsw": {
+        "ndcg5": 0.333658,
+        "ndcg10": 0.356965,
+        "ndcg20": 0.382092,
+        "recall10": 0.418688,
+        "recall50": 0.594987,
+        "recall100": 0.67241,
+        "mrr10": 0.434899,
+        "candidate_recall": 0.67241
+      },
+      "fusion": {
+        "ndcg5": 0.338116,
+        "ndcg10": 0.367589,
+        "ndcg20": 0.392016,
+        "recall10": 0.443885,
+        "recall50": 0.616366,
+        "recall100": 0.67241,
+        "mrr10": 0.442139,
+        "candidate_recall": 0.67241
+      }
+    },
+    "latency": {
+      "bm25": {
+        "p50_ms": 177.62,
+        "p95_ms": 281.734,
+        "p99_ms": 325.87
+      },
+      "exact": {
+        "p50_ms": 136.461,
+        "p95_ms": 157.916,
+        "p99_ms": 195.418
+      },
+      "hnsw": {
+        "p50_ms": 7.147,
+        "p95_ms": 10.454,
+        "p99_ms": 13.073
+      },
+      "fusion": {
+        "p50_ms": 185.458,
+        "p95_ms": 290.669,
+        "p99_ms": 335.22
+      }
+    },
+    "approximation": {
+      "recall10": 0.995833,
+      "recall100": 0.973611
+    }
+  },
+  "bm25_build_seconds": 6.404,
+  "neural_build_seconds": 1007.02,
+  "neural_passages_per_second": 57.236,
+  "ann_artifact_bytes": 223024340,
+  "rss_peak_kib": 506860,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "note": "Single-query latency includes encoding and metadata, fusion sums the two separate channel times. Not comparable to full-corpus results."
+}

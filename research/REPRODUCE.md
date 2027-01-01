@@ -33,3 +33,18 @@ python benchmarks/annotate.py /tmp/pairs.json /tmp/resolved.json --reviewer C --
 ```
 
 Grade blind to rankings. Review full source and relevant cutoff first. Grade relevance 0 for unrelated, 1 for context only, 2 for partial evidence and 3 for direct support. Distinct reviewer IDs are necessary but do not certify human independence. Unweighted Cohen kappa is undefined with unit expected agreement. Candidates are selected by section and keyword with at most two passages per topic. This pool has selection bias. Use independent retrieval pools and issuer-disjoint semantic duplicate review before ranking evaluation.
+
+The first cohort run and resumed cohort have separate clock measurements. Use the XOM-only run first, then the full run as above. Regenerate candidate text locally with candidates.py. The committed candidate-manifest.json omits body text. Verify the normalized SHA-256 and accession before grading. A topic's two candidates share the same question_id.
+
+## FiQA full evaluation
+
+Follow the pinned artifacts and Linux isolation instructions in BENCHMARKS.md, with NumPy, ONNX Runtime 1.32.0, tokenizers 0.23.3 and faiss-cpu 1.16.1. Check the archive digest against full/metrics.json. The generic script retains its subset description even at full size. The full run used every document, all 500 validation topics and all 648 test topics. These public test topics were previously used for other experiments. No new weights were selected from their results.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. python benchmarks/offline_linux.py benchmarks/evaluate_neural.py /tmp/fiqa.zip --model /tmp/minilm --work /tmp/fullfiqa --size 57638 --raw /tmp/fullraw
+PYTHONPATH=. python benchmarks/full_statistics.py /tmp/fiqa.zip research/full/topics.jsonl.gz
+gzip -dc research/full/topics.jsonl.gz > /tmp/replay.jsonl
+python benchmarks/bootstrap_neural.py /tmp/replay.jsonl
+```
+
+Bootstrap report wording was corrected for full coverage. Precision uses the exact relevant hit count implied by per-query recall and the qrel denominator. The primary lexical trial stores text in both engines. The secondary lexical-id-only trial omits stored body text in Tantivy only, so its storage is asymmetric. Remove stored=True on the text field to reproduce that ablation.

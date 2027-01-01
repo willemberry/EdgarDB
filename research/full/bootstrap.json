@@ -1,0 +1,29 @@
+{
+  "method": "Post-hoc paired topic bootstrap of full FiQA test nDCG@10; percentile intervals, not tuning or SEC validation",
+  "seed": 7102,
+  "replicates": 10000,
+  "topics": 648,
+  "comparisons": {
+    "exact": {
+      "mean_delta": 0.125987,
+      "ci95": [
+        0.100089,
+        0.152345
+      ]
+    },
+    "hnsw": {
+      "mean_delta": 0.12238,
+      "ci95": [
+        0.096197,
+        0.149177
+      ]
+    },
+    "fusion": {
+      "mean_delta": 0.133003,
+      "ci95": [
+        0.111094,
+        0.155426
+      ]
+    }
+  }
+}
