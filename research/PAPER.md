@@ -1,4 +1,4 @@
-# EdgarDB: Reproducible, Temporally Consistent Information Retrieval over Public Financial Disclosures
+# EdgarDB: Temporally Consistent Information Retrieval over Public Financial Disclosures
 
 Working technical report. Automated evaluation only. No independent peer review.
 
@@ -80,3 +80,31 @@ For 17,827 XOM passages, both engines indexed the same combined section/body str
 Seven fresh processes varied connection count, cache budget, retention, corpus growth and query mode. At 100 connections after 800 lexical reads, RSS was 107,896 KiB at a 2,048 KiB cache target per connection and 59,932 KiB at 128 KiB. One connection used 37,120 KiB. At ten connections, retaining tuples raised traced heap by 96,127 bytes relative to the fixed baseline over 800 samples. Release did not immediately return all RSS to the OS. These ablations explain contributors, without assigning all historical growth to one source.
 
 An open-loop stress test scheduled 600 requests/s, exceeding sustainable capacity. With 500 outstanding slots, 4,011 of 4,800 arrivals were dropped. Queue p95 for served requests reached 12.738 seconds. Two active database workers and mix skew under rejection limit comparisons across caps. The zero execution error count excludes rejected demand. See [open-loop evidence](scheduled.jsonl) and [memory traces](memory.jsonl).
+
+## Corpus verification and recovery
+
+The cumulative import observed 60 registrants, 5,230 filings including 90 amendments, and 3,294,557 normalized passages. The observed date range was January 2020 through December 2025. There were 3,897 unamended 8-Ks, so the corpus overrepresents current reports. The [final summary](final-summary.json) was recovered from command outputs. Raw events are available through [40 issuers](expanded.json). The final batch needs independent replication. Counts matched all 5,230 event identities and 3,358 cache objects matched their decoded hashes before the workspace disconnected. Only 37,083 of 130,944 financial observations have matching local primary accessions. Six selected statement lines matched. Formal amendment lineage and complete intraday availability remain open.
+
+A private copy of a 20-issuer snapshot restored in 7.251 s with WAL enabled after audit. An initial disk exhaustion prevented publication as intended. A two-hour open-loop experiment was interrupted before the final write. The follow-up harness now publishes minute counters atomically to an optional operator-provided directory. A full rerun is pending. The completed 30-minute trial remains the endurance baseline.
+
+## Reproduction and review
+
+See [replication notes](REPRODUCE.md), [candidate manifest](candidate-manifest.json), [review gates](AUDIT.md) and [raw lexical trial](lexical.json). The 24 unjudged candidates span 12 questions. Candidate selection uses keyword and section filters, which bias coverage. No agreement score is available. Replicate with blind reviewers and additional retrieval pools before comparing systems on SEC relevance.
+
+### Comparative measurements
+
+```mermaid
+xychart-beta
+    title "FiQA test nDCG at 10 (648 topics)"
+    x-axis ["FTS5", "Tantivy", "Exact", "HNSW", "Fusion"]
+    y-axis "nDCG" 0 --> 0.4
+    bar [0.234585, 0.236649, 0.360572, 0.356965, 0.367589]
+```
+
+```mermaid
+xychart-beta
+    title "Warm RSS after 800 synthetic lexical reads"
+    x-axis ["1 connection", "10 connections", "100 connections", "100 with 128 KiB caches"]
+    y-axis "MiB" 0 --> 110
+    bar [36.25, 43.13, 105.37, 58.53]
+```

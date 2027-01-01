@@ -40,7 +40,18 @@ class Histogram:
         return result
 
 
-def stage(folder,limit,seconds,rate):
+def checkpoint(directory,cap,elapsed,offered,dropped,completed,errors,rss):
+    """Publish counters to an operator-owned run directory, never as final evidence."""
+    record=dict(complete=False,cap=cap,elapsed_s=elapsed,offered=offered,
+                dropped=dropped,completed_reads=completed,errors=errors,rss_kib=rss)
+    with tempfile.NamedTemporaryFile("w",dir=directory,delete=False) as out:
+        json.dump(record,out)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(out.name,directory/f"partial-{cap}.json")
+
+
+def stage(folder,limit,seconds,rate,progress=None):
     path=folder/"stage.db"
     with closing(connect(path)) as db:
         demo(db)
@@ -130,6 +141,15 @@ def stage(folder,limit,seconds,rate):
             time.sleep(delay)
         if i%rate==0:
             rss.append(rss_kib())
+            if progress and i and i%(rate*60)==0:
+                with lock:
+                    completed=sum(hist["queue"].bins)
+                    failed=errors
+                try:
+                    checkpoint(progress,limit,i//rate,i,dropped,completed,failed,rss[-1])
+                except OSError as exc:
+                    print(f"Checkpoint disabled: {exc}",file=__import__("sys").stderr)
+                    progress=None
             journal=Path(str(path)+"-wal")
             if journal.exists():
                 wal=max(wal,journal.stat().st_size)
@@ -159,10 +179,13 @@ if __name__=="__main__":
     parser.add_argument("--seconds",type=int,default=8)
     parser.add_argument("--rate",type=int,default=600)
     parser.add_argument("--caps",type=int,nargs="+",default=[1,10,50,100,250,500])
+    parser.add_argument("--progress",type=Path,help="New private directory for minute checkpoints")
     args=parser.parse_args()
     if not 1<=args.seconds<=7200 or not 1<=args.rate<=2000 or not all(1<=n<=500 for n in args.caps):
         parser.error("out of range")
+    if args.progress:
+        args.progress.mkdir(mode=0o700,exist_ok=False)
     for cap in args.caps:
         with tempfile.TemporaryDirectory() as d:
             print(json.dumps(dict(system=platform.platform(),cpus=os.cpu_count(),rate=args.rate,
-                seconds=args.seconds,**stage(Path(d),cap,args.seconds,args.rate))),flush=True)
+                seconds=args.seconds,**stage(Path(d),cap,args.seconds,args.rate,args.progress))),flush=True)

@@ -2,7 +2,21 @@
 
 **Release candidate; stable release not approved.** Consolidated [draft PR #4](https://github.com/willemberry/EdgarDB/pull/4) retains the three prior engineering PRs' history. No default-branch push, merge, public package upload, or stable tag was performed. Automated engineering review is not independent human review.
 
-## Verification
+## Current verification
+
+## Follow-up evidence and limits
+
+The [final observed summary](../research/final-summary.json) covers 60 CIKs, 5,230 genuine primary filings and 3,294,557 passages. The last batch's raw event log was lost when the workspace disconnected. The largest preserved event set covers [40 issuers](../research/expanded.json), 3,731 filings and 2,389,971 passages. The [first 20 issuers](../research/cohort.json) include historical XOM and have a [detailed reconciliation](../research/reconciliation.json). Six selected values matched. No population-wide numeric audit was performed.
+
+Full FiQA covered 57,638 documents and 648 test topics. [Neural evaluation](../research/full/metrics.json), [Tantivy results](../research/full/tantivy.json), [paper](../research/PAPER.md) and [commands](../research/REPRODUCE.md) give the current scope. Historical experiments below retain their original results.
+
+The two-hour fixed-corpus attempt was interrupted before the report was written. The longest documented completed soak remains 30 minutes. Inspect rejection counts in [the open-loop sweep](../research/scheduled.jsonl). A cap of 500 requests allowed only two active SQL readers.
+
+Local checks reached 82 passing Python tests and 91% line coverage, plus Node integration, a fresh wheel installation, repeated migrations, index audit and Chromium on genuine Apple data. This occurred before the workspace disconnect. The revision UI was reconstructed through GitHub afterwards. Check final CI for the submitted build. Repeat the opt-in live browser test on the final checkout. The local snapshot restore passed on 1,273,521 passages. The first restore failed on disk exhaustion and left no published destination.
+
+Remaining release gates include independent engineering review, temporal boundary verification, a completed fixed-size endurance run, reproducible final-corpus revalidation, SEC relevance adjudication and explicit maintainer approval. No stable tag or registry release.
+
+## Historical RC2 verification
 
 | Gate | Evidence/status |
 |---|---|

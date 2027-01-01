@@ -1,5 +1,13 @@
 # Benchmarks
 
+## Follow-up evidence and limits
+
+The [final observed summary](research/final-summary.json) covers 60 CIKs, 5,230 genuine primary filings and 3,294,557 passages. The last batch's raw event log was lost when the workspace disconnected. The largest preserved event set covers [40 issuers](research/expanded.json), 3,731 filings and 2,389,971 passages. The [first 20 issuers](research/cohort.json) include historical XOM and have a [detailed reconciliation](research/reconciliation.json). Six selected values matched. No population-wide numeric audit was performed.
+
+Full FiQA covered 57,638 documents and 648 test topics. [Neural evaluation](research/full/metrics.json), [Tantivy results](research/full/tantivy.json), [paper](research/PAPER.md) and [commands](research/REPRODUCE.md) give the current scope. Historical experiments below retain their original results.
+
+The two-hour fixed-corpus attempt was interrupted before the report was written. The longest documented completed soak remains 30 minutes. Inspect rejection counts in [the open-loop sweep](research/scheduled.jsonl). A cap of 500 requests allowed only two active SQL readers.
+
 Evidence for 1.0.0rc2, measured 2026-12-31 in a shared Linux execution environment unless explicitly marked historical. Results are workloads, not service-level guarantees. No synthetic passage is counted as a genuine SEC passage. Raw measurements are in [benchmarks/rc2](benchmarks/rc2/); earlier evidence remains in [benchmarks](benchmarks/) and [RC1 report](docs/release-candidate.md).
 
 ## Real-model retrieval

@@ -16,9 +16,9 @@ Search SEC disclosures, trace a financial observation to its filing and compare 
 - [Benchmarks](BENCHMARKS.md) — actual results, raw artifacts, commands and caveats.
 - [Release readiness and reviewer checklist](docs/release-readiness.md) — outstanding gates and release procedure.
 
-Observed RC2 evidence: **950 genuine SEC primary filings / 612,412 passages** across 19 issuers (20 issuer identities; one historical mapping gap); 6/6 selected original financial statement comparisons matched, with one legacy provenance anomaly retained in the audit. Synthetic 100-reader five-minute soak: 124,574 reads, zero observed errors. MiniLM fusion conditional FiQA nDCG@10 .463163 versus BM25 .334378. See the report for scope, caveats and all raw evidence.
+The [preserved 40-issuer benchmark](research/expanded.json) indexed **3,731 genuine filings and 2,389,971 passages**. A [later 60-issuer run](research/final-summary.json) reached 5,230 filings and 3,294,557 passages. Only the summary survived for its last batch. The [full FiQA run](research/full/metrics.json) measured hybrid nDCG@10 of .367589 versus .234585 for ranked BM25 across 648 test topics.
 
-Ranked BM25 remains the recommended general search mode. Optional MiniLM/FAISS is experimental, despite promising measured relevance on a restricted FiQA corpus.
+Ranked BM25 remains the recommended general search mode. Optional MiniLM/FAISS is experimental, pending independent SEC-specific evaluation.
 
 ## Start locally
 
