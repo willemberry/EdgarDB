@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0rc2 — release hardening (not stable)
+
+- Bound concurrent HTTP reads with FIFO admission; benchmark throughput and fairness at up to 250 readers.
+- Keep multi-statement financial and comparison reads snapshot-consistent; bound comparison and section payloads.
+- Harden SEC transport against non-SEC redirects and denied/rate-limited access; validate fact dates, numeric values and accession identity; exclude legacy end-after-filed rows at read time.
+- Serialize HNSW search settings, exercise interrupted writes and snapshot/ANN publication, and test source-link safety.
+- Execute pinned MiniLM inference offline; publish exact, HNSW, BM25 and hybrid measurements with raw judgments-based query results.
+- Add genuine multi-issuer ingestion, original statement reconciliation, release architecture and reviewer documentation.
+
 ## 1.0.0rc1 — integrated release candidate (not stable)
 
 - Add independent disjunctive BM25 and feature-hash RRF channels, bounded configurable candidate pools, per-channel rank provenance and coverage diagnostics.

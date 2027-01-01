@@ -1,0 +1,2 @@
+388d39f4d3e2cc42559388c4704c205648cacf33c9c35086e7d720c62ea1ff74  dist/edgardb-1.0.0rc2-py3-none-any.whl
+cf3a9513ff29e6e700dc2ee439353ece6225bd44551868b7fdf222c8a0d787e1  dist/edgardb-1.0.0rc2.tar.gz

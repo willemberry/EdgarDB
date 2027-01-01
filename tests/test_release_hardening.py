@@ -202,6 +202,16 @@ class IntegrityTests(unittest.TestCase):
         self.assertTrue(changed)
         self.assertEqual(statements(self.db,1)[0]["values"]["assets"],20)
 
+    def test_legacy_future_observation_is_not_served(self):
+        # An actual older Company Facts row had end after filed; keep the raw
+        # database intact, but never let a legacy row enter financial output.
+        with self.db:
+            self.db.execute("INSERT INTO fact VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (1,"cash","us-gaap:CashAndCashEquivalentsAtCarryingValue","USD","",
+                 "2023-12-31","2023-03-27","0001193125-12-134679","100","companyfacts",0))
+        self.assertIsNone(statements(self.db,1)[0]["values"]["cash"])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM fact").fetchone()[0],1)
+
     def test_interactive_budgets(self):
         with patch("edgardb.research.MAX_FILING_CHARS",1):
             with self.assertRaisesRegex(ValueError,"budget"):

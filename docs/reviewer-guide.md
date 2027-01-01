@@ -30,3 +30,7 @@ This is a request for scrutiny, not a claim that an independent review occurred.
 - [ ] Resolve critical defects before approving stable release.
 
 No sign-off has been recorded.
+
+## RC2 review focus
+
+Use [release readiness](release-readiness.md) for the evidence matrix and human review checklist, and [BENCHMARKS.md](../BENCHMARKS.md) for actual measurements. Be prepared to explain why FIFO admission improves high-concurrency throughput but adds queue latency, how SQLite read snapshots and backup differ from SEC filing-date cutoffs, why a checksum is not a signature, what HNSW approximation recall means, and why restricted FiQA relevance is not evidence of SEC-wide neural superiority.

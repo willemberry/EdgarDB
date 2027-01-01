@@ -22,11 +22,13 @@ def main():
     p.add_argument("--model",type=Path,required=True)
     p.add_argument("--sizes",type=int,nargs="+",default=[500,2000])
     p.add_argument("--queries",type=int,default=40)
+    p.add_argument("--raw",type=Path,help="Per-query exact and HNSW measurements")
     a=p.parse_args()
     if not all(20<=n<=100000 for n in a.sizes) or not 1<=a.queries<=200:
         p.error("Invalid benchmark bounds")
     enc=Encoder(a.model)
     results=[]
+    records=[]
     with zipfile.ZipFile(a.archive) as z, tempfile.TemporaryDirectory() as root:
         docs=[]
         with z.open("fiqa/corpus.jsonl") as f:
@@ -65,19 +67,24 @@ def main():
             settings={}
             for ef in (16,64,128):
                 recalls=[]; times=[]
-                for q,gold in zip(queries,exact):
+                for number,(q,gold) in enumerate(zip(queries,exact)):
                     ids,ms=measure(lambda:index.rank(q,ef=ef))
-                    recalls.append(len(ids&gold)/len(gold));times.append(ms)
+                    overlap=len(ids&gold)/len(gold)
+                    recalls.append(overlap);times.append(ms)
+                    records.append(dict(passages=n,query_number=number,ef_search=ef,ann_recall10=overlap,
+                                    exact_ms=exact_times[number],ann_ms=ms))
                 settings[str(ef)]=dict(recall_at_10=round(float(np.mean(recalls)),6),
-                    p50_ms=round(float(np.percentile(times,50)),3),p95_ms=round(float(np.percentile(times,95)),3))
+                    p50_ms=round(float(np.percentile(times,50)),3),p95_ms=round(float(np.percentile(times,95)),3),p99_ms=round(float(np.percentile(times,99)),3))
             filtered=index.rank(queries[0],ticker="FIQA")
             assert filtered["algorithm"]=="exact" and filtered["items"]
             assert all(r["ticker"]=="FIQA" for r in filtered["items"])
             results.append(dict(passages=n,queries=len(queries),seconds=round(elapsed,3),resume=dict(partial=partial,new=complete["new"]),
-                exact_p50_ms=round(float(np.percentile(exact_times,50)),3),exact_p95_ms=round(float(np.percentile(exact_times,95)),3),
+                exact_p50_ms=round(float(np.percentile(exact_times,50)),3),exact_p95_ms=round(float(np.percentile(exact_times,95)),3),exact_p99_ms=round(float(np.percentile(exact_times,99)),3),
                 settings=settings,artifact_bytes=sum(p.stat().st_size for p in (path/"neural").iterdir()),
                 filtered_exact_verified=True))
             print(f"Completed ANN size {n}",file=__import__("sys").stderr,flush=True)
+    if a.raw:
+        a.raw.write_text("".join(json.dumps(r,separators=(",",":"))+"\n" for r in records),encoding="utf-8")
     print(json.dumps(dict(dataset="First N FiQA passages and first Q query texts; no relevance judgments used",
         model=MODEL,platform=platform.platform(),python=platform.python_version(),
         peak_rss_platform_units=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

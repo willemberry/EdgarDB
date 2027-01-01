@@ -1,3 +1,5 @@
+> Historical RC1 evidence. For current RC2 results, see [benchmarks](../BENCHMARKS.md) and [release readiness](release-readiness.md).
+
 # EdgarDB 1.0.0rc1 — release candidate evidence
 
 **Not a stable release.** This branch descends from the head of stacked PR #3, which contains #2 and #1, preserving their history. The default branch and original PRs are unchanged. No additional paid service was used.

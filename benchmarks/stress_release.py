@@ -22,6 +22,18 @@ from edgardb.vectors import sync_vectors
 TOPICS = ("debt liquidity", "tariff supply", "risk cybersecurity", "operating margin")
 
 
+def rss_kib():
+    # Current Linux process RSS, not high-water mark. Other platforms retain
+    # the portable process high-water mark in the run summary.
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1])
+    except (OSError,ValueError):
+        pass
+    return None
+
+
 def percentile(values,p):
     values = sorted(values)
     return round(values[min(len(values)-1, int((len(values)-1)*p))],3) if values else None
@@ -124,7 +136,11 @@ def run(path, levels, seconds, slots=0):
                 raise RuntimeError("Reader startup timed out")
             started=time.perf_counter()
             cpu_start=time.process_time()
-            time.sleep(seconds)
+            rss_samples=[rss_kib()]
+            deadline=started+seconds
+            while time.perf_counter()<deadline:
+                time.sleep(min(1,max(0,deadline-time.perf_counter())))
+                rss_samples.append(rss_kib())
             stop.set()
             counts=[]
             for task in pending:
@@ -137,6 +153,7 @@ def run(path, levels, seconds, slots=0):
         with closing(connect(stage)) as db:
             integrity=audit_index(db)
             coverage=db.execute("SELECT (SELECT count(*) FROM passage_vector),(SELECT count(*) FROM passage)").fetchone()
+        current_rss=rss_kib()
         per_mode={}
         for mode in ("ranked","fusion","vector","financials"):
             vals=[ms for m,ms,_ in timings if m==mode]
@@ -144,6 +161,8 @@ def run(path, levels, seconds, slots=0):
         reports.append(dict(readers=readers,wall_seconds=round(elapsed,3),read_queries=len(timings),
             queries_per_second=round(len(timings)/elapsed,3),per_mode=per_mode,writer_batches=len(writes),
             queue_p95_ms=percentile([wait for _,_,wait in timings],.95),min_reads_per_reader=min(counts),cpu_seconds=round(cpu_seconds,3),
+            rss_start_kib=rss_samples[0],rss_end_kib=current_rss,rss_peak_sample_kib=max((n for n in rss_samples if n is not None),default=None),
+            database_bytes=stage.stat().st_size,
             writer_p95_ms=percentile(writes,.95),maintenance=writer_ops,
             max_sampled_wal_bytes=max(wal,default=0),errors=len(failures),error_examples=failures[:10],
             integrity=integrity["ok"],vector_coverage=list(coverage)))

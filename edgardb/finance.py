@@ -79,7 +79,8 @@ def _statements(db, cik, period, years, as_of, currency):
     ends = sorted({r[0] for r in reports})
     raw: dict = {}
     for r in db.execute("""SELECT * FROM fact WHERE cik=? AND filed<=? AND unit IN (?,?)
-        AND end<=? ORDER BY filed DESC,priority,accession DESC,concept,start DESC""", (cik, as_of, currency, currency+"/shares", as_of)):
+        AND end<=? AND end<=filed AND (start='' OR start<=end)
+        ORDER BY filed DESC,priority,accession DESC,concept,start DESC""", (cik, as_of, currency, currency+"/shares", as_of)):
         if r["unit"] != (currency+"/shares" if r["metric"] == "eps" else currency):
             continue
         key = (r["metric"], r["end"], r["start"])
