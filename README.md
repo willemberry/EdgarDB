@@ -1,5 +1,7 @@
 # EdgarDB
 
+[Research report](research/PAPER.md) · [Temporal history and MCP quickstart](docs/research-tools.md) · [Governance](GOVERNANCE.md)
+
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-234667)](pyproject.toml) [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-175954)](LICENSE) [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5-315575)](edgardb/001.sql)
 
 Search SEC disclosures, trace a financial observation to its filing and compare what an issuer changed between reporting periods. A local-first research tool with a Python client, versioned HTTP API and TypeScript workspace.
@@ -55,7 +57,7 @@ edgardb financials MSFT --period annual --years 5 --as-of 2025-12-31
 edgardb compare AAPL 2024 2025
 ```
 
-An unbounded first import scans the issuer's supported history. Start with a narrow window. A later unfiltered import uses a seven-day overlap after a successful unbounded run. Use `--refresh` to re-fetch or explicit dates to backfill. A single process defaults to three requests per second with a ceiling of eight. Run one writer and account for other traffic from the same network. Review the [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) and [EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
+An unbounded first import scans the issuer's supported history. Start with a narrow window. A later unfiltered import uses a seven-day overlap after a successful unbounded run. Use `--refresh` to re-fetch or explicit dates to backfill. A single process defaults to three requests per second with a ceiling of three. Run one writer and account for other traffic from the same network. Review the [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) and [EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
 
 ## Compare disclosures
 

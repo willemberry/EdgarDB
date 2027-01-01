@@ -1,0 +1,204 @@
+{
+  "source": "Agent-written questions and weak labels from six RC2 primary rows",
+  "independent": false,
+  "manifest": [
+    {
+      "accession": "0000320193-25-000079",
+      "sha256": "ae55837009db8ff1835b74673d026576012ce16a306496cd6ad373ffff96a65a",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+    },
+    {
+      "accession": "0000320193-25-000079",
+      "sha256": "2c518f18f5bcebeab0a031685147f345f4fe14b70fdadab8a3a526824eb50533",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+    },
+    {
+      "accession": "0000950170-25-100235",
+      "sha256": "9fe3081c5f9606999a3081353c4475bc2058fdc03a900b30d9b1835f83a73cd2",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+    },
+    {
+      "accession": "0001045810-25-000023",
+      "sha256": "7d4b52a146975f672738886a2a1ffdf2c1ca58f9189cb1ee7d05f7344b98a81b",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+    },
+    {
+      "accession": "0001018724-25-000004",
+      "sha256": "c511059fe8fbac233591cc942ef9a15d0d14df813f98f3435137f2815e1e15bc",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm"
+    },
+    {
+      "accession": "0001652044-25-000014",
+      "sha256": "ade048b15667de950c00cdb32ed5dbc4cb9fc467ab6583288cc45f0c177d14ab",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm"
+    }
+  ],
+  "rows": [
+    {
+      "split": "dev",
+      "query": "How much did Apple report in total net sales?",
+      "mode": "lexical",
+      "relevant": [
+        0
+      ],
+      "ranking": [],
+      "mrr": 0,
+      "ndcg5": 0.0,
+      "ndcg10": 0.0,
+      "recall10": 0.0,
+      "recall100": 0.0
+    },
+    {
+      "split": "dev",
+      "query": "How much did Apple report in total net sales?",
+      "mode": "ranked",
+      "relevant": [
+        0
+      ],
+      "ranking": [
+        0,
+        1,
+        4,
+        2
+      ],
+      "mrr": 1.0,
+      "ndcg5": 1.0,
+      "ndcg10": 1.0,
+      "recall10": 1.0,
+      "recall100": 1.0
+    },
+    {
+      "split": "dev",
+      "query": "What was Apple's net income?",
+      "mode": "lexical",
+      "relevant": [
+        1
+      ],
+      "ranking": [],
+      "mrr": 0,
+      "ndcg5": 0.0,
+      "ndcg10": 0.0,
+      "recall10": 0.0,
+      "recall100": 0.0
+    },
+    {
+      "split": "dev",
+      "query": "What was Apple's net income?",
+      "mode": "ranked",
+      "relevant": [
+        1
+      ],
+      "ranking": [
+        1,
+        0,
+        2,
+        3,
+        5
+      ],
+      "mrr": 1.0,
+      "ndcg5": 1.0,
+      "ndcg10": 1.0,
+      "recall10": 1.0,
+      "recall100": 1.0
+    },
+    {
+      "split": "validation",
+      "query": "Find Amazon's balance sheet total assets.",
+      "mode": "lexical",
+      "relevant": [
+        4
+      ],
+      "ranking": [],
+      "mrr": 0,
+      "ndcg5": 0.0,
+      "ndcg10": 0.0,
+      "recall10": 0.0,
+      "recall100": 0.0
+    },
+    {
+      "split": "validation",
+      "query": "Find Amazon's balance sheet total assets.",
+      "mode": "ranked",
+      "relevant": [
+        4
+      ],
+      "ranking": [
+        4,
+        2,
+        0
+      ],
+      "mrr": 1.0,
+      "ndcg5": 1.0,
+      "ndcg10": 1.0,
+      "recall10": 1.0,
+      "recall100": 1.0
+    },
+    {
+      "split": "test",
+      "query": "Compare Microsoft and Nvidia revenue for fiscal 2025.",
+      "mode": "lexical",
+      "relevant": [
+        2,
+        3
+      ],
+      "ranking": [],
+      "mrr": 0,
+      "ndcg5": 0.0,
+      "ndcg10": 0.0,
+      "recall10": 0.0,
+      "recall100": 0.0
+    },
+    {
+      "split": "test",
+      "query": "Compare Microsoft and Nvidia revenue for fiscal 2025.",
+      "mode": "ranked",
+      "relevant": [
+        2,
+        3
+      ],
+      "ranking": [
+        2,
+        3
+      ],
+      "mrr": 1.0,
+      "ndcg5": 1.0,
+      "ndcg10": 1.0,
+      "recall10": 1.0,
+      "recall100": 1.0
+    },
+    {
+      "split": "test",
+      "query": "Which Alphabet statement gives comparative revenues through 2024?",
+      "mode": "lexical",
+      "relevant": [
+        5
+      ],
+      "ranking": [],
+      "mrr": 0,
+      "ndcg5": 0.0,
+      "ndcg10": 0.0,
+      "recall10": 0.0,
+      "recall100": 0.0
+    },
+    {
+      "split": "test",
+      "query": "Which Alphabet statement gives comparative revenues through 2024?",
+      "mode": "ranked",
+      "relevant": [
+        5
+      ],
+      "ranking": [
+        5
+      ],
+      "mrr": 1.0,
+      "ndcg5": 1.0,
+      "ndcg10": 1.0,
+      "recall10": 1.0,
+      "recall100": 1.0
+    }
+  ],
+  "mean_ndcg10": {
+    "lexical": 0.0,
+    "ranked": 1.0
+  }
+}

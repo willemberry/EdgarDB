@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased research extensions
+
+- Archive observations during refresh, reject ticker reassignment and cap SEC requests at three per second.
+- Add a read-only MCP adapter, search explanations and a reproducible EdgarBench pilot.
+
 ## 1.0.0rc2 — release hardening (not stable)
 
 - Bound concurrent HTTP reads with FIFO admission; benchmark throughput and fairness at up to 250 readers.
