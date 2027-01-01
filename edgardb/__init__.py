@@ -75,6 +75,9 @@ class Company:
             raise ValueError("Use the HTTP endpoint for CSV exports")
         return self.fetch("/financials", period=period, years=years, **options)["items"]
 
+    def revisions(self, metric, end, as_of, unit="USD") -> list[dict]:
+        return self.fetch("/revisions", metric=metric, end=end, as_of=as_of, unit=unit)["items"]
+
     def frame(self, **options):
         import pandas as pd
         return pd.DataFrame({r["end"]:r["values"] for r in self.financials(**options)}).T

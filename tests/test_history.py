@@ -56,3 +56,20 @@ class Identity(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await ingest(db,["ABC"],client=Client(),issuer_cik=42)
         self.assertEqual(db.execute("SELECT cik FROM company").fetchone()[0],43)
+
+
+class RevisionAPI(unittest.TestCase):
+    def test_revision_cutoff(self):
+        from edgardb.api import dispatch
+        db=connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("INSERT INTO company(ticker,cik,name) VALUES('XYZ',7,'Example')")
+        db.execute("INSERT INTO fact VALUES(7,'cash','Cash','USD','','2023-12-31','2024-03-01','a','1','companyfacts',0)")
+        archive(db,7)
+        path="/companies/XYZ/revisions"
+        with self.assertRaises(ValueError):
+            dispatch(db,path,{})
+        params=dict(metric="cash",end="2023-12-31",as_of="2024-02-29")
+        self.assertEqual(dispatch(db,path,params)["items"],[])
+        params["as_of"]="2024-03-01"
+        self.assertEqual(dispatch(db,path,params)["items"][0]["accession"],"a")

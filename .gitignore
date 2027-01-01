@@ -11,3 +11,6 @@ build/
 *.egg-info/
 .coverage*
 .ruff_cache/
+
+# Local source cache (set EDGAR_SOURCE_CACHE outside Git)
+.edgar-cache/

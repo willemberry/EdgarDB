@@ -1,5 +1,7 @@
 # EdgarDB
 
+[Engineering guide and 100 interview questions](docs/engineering-guide/README.md)
+
 [Research report](research/PAPER.md) · [Temporal history and MCP quickstart](docs/research-tools.md) · [Governance](GOVERNANCE.md)
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-234667)](pyproject.toml) [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-175954)](LICENSE) [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5-315575)](edgardb/001.sql)

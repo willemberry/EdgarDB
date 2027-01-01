@@ -27,6 +27,7 @@ ROUTES = {
     "/companies/{ticker}/filings":"form start end "+PAGE,
     "/companies/{ticker}/financials":FIN,
     "/companies/{ticker}/metrics":FIN,
+    "/companies/{ticker}/revisions":"metric end as_of unit",
     "/filings":"form start end "+PAGE,
     "/filings/{id}":"",
     "/filings/{id}/sections":"",
@@ -59,7 +60,7 @@ def openapi():
         for k in re.findall(r"{(\w+)}", path)+params.split():
             location = "path" if "{"+k+"}" in path else "query"
             fields.append({"name":k, "in":location, "schema":schema(k),
-                           "required":location == "path" or path == "/search" and k == "q"})
+                           "required":location == "path" or path == "/search" and k == "q" or path.endswith("/revisions") and k!="unit"})
         responses = {str(n):{"description":t} for n, t in [(200, "Success"), (400, "Invalid query"),
                                                           (404, "Missing resource"), (429, "Request limit reached"), (500, "Internal error")]}
         for code in ("400","404","429","500"):
@@ -157,6 +158,12 @@ def dispatch(db, path, params):
         company = one(db, "SELECT * FROM company WHERE ticker=?", (match[1].upper().replace(".", "-"),))
         if route.endswith("}"):
             return company
+        if route.endswith("/revisions"):
+            from .history import revisions
+            if not {"metric","end","as_of"}<=p.keys():
+                raise ValueError("Supply metric, end and as_of")
+            rows=revisions(db,company["cik"],**p)
+            return dict(items=rows,total=len(rows),cik=company["cik"],cutoff="filing date")
         if route.endswith(("/financials", "/metrics")):
             fmt = p.pop("format", "json")
             rows = statements(db, company["cik"], **p)

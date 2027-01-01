@@ -32,3 +32,13 @@ curl 'http://localhost:8000/api/v1/filings/0000320193-25-000079/sections'
 Use `db.passages("supply chain", limit=10)` to iterate a stable index. Each page has its own read snapshot. Concurrent indexing can shift offsets between requests. Use `db.filing(accession)`, `db.sections(accession)` or `db.company("AAPL").filings(form="10-K")` for evidence. HTTP failures raise `edgardb.APIError` with a numeric status. Duplicate query keys and mixed comparison selectors return HTTP 400.
 
 Dynamic reads use a process-local FIFO gate: API_READ_SLOTS (default 2), API_READ_QUEUE (default 250) and a five-second admission deadline. Excess work receives HTTP 429. Section and comparison requests enforce bounded passage and character budgets; use narrower filing selections where possible. The snapshot-bound neural backend is experimental and is not a new HTTP retrieval mode.
+
+## Revision history
+
+GET /api/v1/companies/AAPL/revisions?metric=revenue&end=2025-09-27&as_of=2025-12-31&unit=USD
+
+Use `db.company("AAPL").revisions("revenue","2025-09-27","2025-12-31")` for the equivalent SDK query. The issuer uses today's local ticker mapping. Each observation includes its accession, concept, dates, unit, first local archival time and value. The cutoff constrains filing dates only. A changed value is a review flag. Ordering within one day or a single accession does not prove chronology. Missing history tables return 404. No matching period yields an empty list.
+
+For strict dual-time evidence, edgardb.evidence.known(db, accession, public_by, observed_by) requires explicit UTC offsets and supported publication evidence. Use a database with the source_version table initialized by source ingestion. Public timestamps are absent by default. SEC acceptance alone never establishes dissemination. The SDK financial statements still use date-level cutoffs. For actual local state use verified snapshots.
+
+EDGAR_SOURCE_CACHE optionally names an operator-owned local directory outside the checkout. It stores UTF-8 decoded source text by digest, deduplicates identical bodies and refuses collisions with corrupt files. It does not skip HTTP validation on a forced refresh. Orphaned cache entries can survive a database rollback. Budget disk and restrict directory permissions.
