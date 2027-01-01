@@ -89,10 +89,14 @@ function number(v: number | null | undefined, k: string) {
   const ratio = k === "debt_to_equity"
   return (pct ? v * 100 : ratio || k === "eps" ? v : v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + (pct ? "%" : ratio ? "×" : "")
 }
-function cell(r: Row, k: string) {
+function cell(r: Row, k: string, context?: Params) {
   const v = number(r.values[k], k)
   if (v === "—") return v
-  return `<details><summary>${v}</summary>${r.sources[k].map(s => secLink(s.url,`${s.concept} · ${s.value} · ${s.filed}`)).join("<br>")}</details>`
+  const source = r.sources[k][0]
+  const show = context && r.sources[k].length === 1 && source.concept.includes(":") && !source.concept.startsWith("10-K:")
+  const query = { ...context, metric: k, end: r.end, unit: k === "eps" ? r.currency + "/shares" : r.currency }
+  const history = show ? `<br><a href="${url("revisions", query)}">View revision history</a>` : ""
+  return `<details><summary>${v}</summary>${r.sources[k].map(s => secLink(s.url,`${s.concept} · ${s.value} · ${s.filed}`)).join("<br>")}${history}</details>`
 }
 function chart(rows: Row[], metric: string) {
   const data = rows.slice().reverse().filter(r => r.values[metric] != null)
@@ -110,7 +114,7 @@ async function company(p: Params) {
   return title(c.ticker + "  /  CIK " + c.cik, c.name) + e(c.industry) + sample(f.items.some(r => r.sample) ? 1 : 0) + filters +
     `<div class="row"><h2>Financial history</h2><a href="${base + path}/financials?${qs({ ...options, format: "csv" })}" download="${e(c.ticker)}.csv">Export CSV ↓</a><a href="${base + path}/financials?${qs(options)}" download="${e(c.ticker)}.json">Export JSON ↓</a></div>
   <p>${e(options.currency)} millions except EPS and ratios. Select a value for sources. Bars show magnitude.</p>` +
-    (keys.length ? `<h3>${label(metric)}</h3>${chart(d.items, metric)}<div class="numeric">${grid(["Metric", ...d.items.map(r => r.end)], keys.map(k => [label(k), ...d.items.map(r => cell(r, k))]))}</div>` : empty("No financial data for these settings.")) +
+    (keys.length ? `<h3>${label(metric)}</h3>${chart(d.items, metric)}<div class="numeric">${grid(["Metric", ...d.items.map(r => r.end)], keys.map(k => [label(k), ...d.items.map(r => cell(r, k, { ticker: c.ticker, as_of: p.as_of || "9999-12-31" }))]))}</div>` : empty("No financial data for these settings.")) +
     `<div class="row"><h2>Filing history</h2><a href="${url("compare", { ticker: c.ticker })}">Compare filings →</a></div>` + filings(f.items) + pager("company", p, f)
 }
 async function reader(p: Params) {
@@ -171,7 +175,18 @@ db.company("AAPL").financials(period="annual", years=5)
 edgardb ingest AAPL --start 2024-01-01
 edgardb compare AAPL 2024 2025</pre><h2>Data methodology</h2><p>Company Facts observations are selected by filing date, report end and currency. Free cash flow subtracts capital spending from operating cash flow. Missing inputs remain unknown. Quarterly cash flows can be differences between cumulative observations.</p><h2>Architecture</h2><p>One ingestion writer updates a SQLite database and FTS5 index. The HTTP API, client and local commands share query logic. Lexical search ranks passages with BM25. Semantic search fits a local latent model on up to 256 candidates; large scopes use FTS5 candidate retrieval before numerical projection. Hybrid search fuses ranks and labels approximate results.</p>`
 }
-const views: Record<string, (p: Params) => Promise<string>> = { home, search: results, company, companies: directory, filing: reader, compare: comparison, developers }
+type Revision = { filed: string, accession: string, val: string, concept: string, start: string, changed: boolean, same_day: boolean, amendment: boolean | null, first_seen: string }
+async function revisions(p: Params) {
+  const path = "companies/" + encodeURIComponent(p.ticker) + "/revisions"
+  const params = { metric: p.metric, end: p.end, as_of: p.as_of, unit: p.unit }
+  const data = await get<{ items: Revision[], cik: number }>(path, params)
+  const heading = title(p.ticker + " · " + p.end, p.metric)
+  const cutoff = p.as_of === "9999-12-31" ? "All filing dates" : "Filed through " + e(p.as_of)
+  const note = `<p>${e(p.unit)} · ${cutoff}. Highlighted values differ from the preceding entry with the same concept and start date. Same-day order is ambiguous.</p>`
+  const rows = data.items.map(r => [e(r.filed), e(r.start || "Instant"), r.changed ? `<mark>${e(r.val)}</mark>` : e(r.val), secLink(`https://www.sec.gov/Archives/edgar/data/${data.cik}/${r.accession.replaceAll("-", "")}/${r.accession}-index.htm`, r.accession) + (r.amendment ? " · amendment" : "") + (r.same_day ? " · same day" : ""), e(r.concept), e(r.first_seen)])
+  return heading + note + (rows.length ? grid(["Filed", "Period start", "Value", "Evidence", "Concept", "First seen (UTC)"], rows) : empty("No archived observations for this period."))
+}
+const views: Record<string, (p: Params) => Promise<string>> = { home, revisions, search: results, company, companies: directory, filing: reader, compare: comparison, developers }
 async function render() {
   const ticket = ++generation
   const [page, params] = location.hash.slice(1).split("?")
