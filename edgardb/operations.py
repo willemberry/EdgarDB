@@ -100,3 +100,28 @@ def compact_index(db, *, merge_pages=128, vacuum_pages=128):
     return dict(before=before,after=after,merge_pages=merge_pages,vacuum_pages=vacuum_pages,
                 vacuum_supported=before["auto_vacuum"]==2,
                 checkpoint=dict(busy=checkpoint[0],log_frames=checkpoint[1],checkpointed_frames=checkpoint[2]))
+
+
+def restore_snapshot(directory, destination):
+    """Audit a private copy and publish without replacing an existing database."""
+    import os
+    from .store import audit_index
+    manifest=verify_snapshot(directory)
+    dest=Path(destination).absolute()
+    if any(os.path.lexists(str(dest)+suffix) for suffix in ("","-wal","-shm","-journal")):
+        raise FileExistsError("Restore requires an unused database path")
+    with tempfile.TemporaryDirectory(dir=dest.parent,prefix=".restore-") as temp:
+        staged=Path(temp)/DB_NAME
+        shutil.copyfile(Path(directory)/DB_NAME,staged)
+        staged.chmod(0o600)
+        if sha256_file(staged)!=manifest["sha256"]:
+            raise ValueError("Snapshot changed during restore")
+        with closing(connect(staged)) as db:
+            if not audit_index(db)["ok"]:
+                raise ValueError("Restored database failed integrity checks")
+            if db.execute("PRAGMA journal_mode=WAL").fetchone()[0]!="wal":
+                raise RuntimeError("Could not enable WAL")
+        with staged.open("rb") as f:
+            os.fsync(f.fileno())
+        os.link(staged,dest)
+    return dict(source_sha256=manifest["sha256"],counts=manifest["counts"],wal=True)

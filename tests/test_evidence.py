@@ -39,3 +39,26 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             save(db,1,"a","10-K","2024-01-01","","url",[("s","p")],source=("hash","invalid"))
         self.assertEqual(db.execute("SELECT count(*) FROM filing").fetchone()[0],0)
+
+
+class Restore(unittest.TestCase):
+    def test_restore_and_refuse_overwrite(self):
+        from edgardb.operations import create_snapshot, restore_snapshot
+        from edgardb.sec import demo
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as folder:
+            snap=Path(folder)/"vintage"
+            dest=Path(folder)/"restored.db"
+            with closing(connect(":memory:")) as db:
+                demo(db)
+                create_snapshot(db,snap)
+            result=restore_snapshot(snap,dest)
+            with closing(connect(dest)) as db:
+                self.assertEqual(db.execute("PRAGMA journal_mode").fetchone()[0],"wal")
+                self.assertEqual(db.execute("SELECT count(*) FROM filing").fetchone()[0],result["counts"]["filing"])
+            with self.assertRaises(FileExistsError):
+                restore_snapshot(snap,dest)
+            (snap/"index.sqlite").write_bytes(b"bad")
+            with self.assertRaises(ValueError):
+                restore_snapshot(snap,Path(folder)/"corrupt")
+            self.assertFalse((Path(folder)/"corrupt").exists())

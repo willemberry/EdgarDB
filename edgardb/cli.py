@@ -22,6 +22,9 @@ def main(argv=None):
     capture.add_argument("directory")
     verify = commands.add_parser("snapshot-verify")
     verify.add_argument("directory")
+    restore = commands.add_parser("snapshot-restore")
+    restore.add_argument("directory")
+    restore.add_argument("destination")
     compact = commands.add_parser("compact-index")
     compact.add_argument("--merge-pages", type=int, default=128)
     compact.add_argument("--vacuum-pages", type=int, default=128)
@@ -55,6 +58,12 @@ def main(argv=None):
         from .vectors import sync_vectors
         from pathlib import Path
         snap = opts.pop("snapshot", None)
+        if cmd == "snapshot-restore":
+            from .operations import restore_snapshot
+            if snap:
+                raise ValueError("Use the positional snapshot directory")
+            print(json.dumps(restore_snapshot(**opts),indent=2))
+            return
         if cmd == "snapshot-verify":
             if snap:
                 raise ValueError("Do not combine --snapshot with snapshot-verify")

@@ -159,3 +159,9 @@ performed best on this evaluation subset, while the simple persistent vector
 baseline underperformed hybrid, so do not present it as a relevance upgrade.
 No performance claim about SEC queries follows from FiQA. Report both
 exploratory and confirmation results rather than hiding the weak baseline.
+
+## Verified restore
+
+Use `edgardb snapshot-restore /trusted/vintage /private/unused.db`. Pause writers, use an operator-owned directory on a filesystem supporting hard links and reserve at least the entire database size plus temporary audit space. Restore verifies the source and private copy, audits SQLite, foreign keys and FTS, switches the copy to WAL and publishes with a no-overwrite hard link. It refuses existing destinations and journal files. Keep the original snapshot. A power failure can still lose a directory entry and process termination can leave private staging files. This does not restore separate FAISS indexes or the decoded source cache.
+
+A 20-issuer restore initially failed when temporary storage filled. No database appeared at the requested destination. After relocating completed artifacts to a larger filesystem, the same snapshot restored in 7.251 seconds including integrity checks. See [counts and source digest](../research/restore.json).

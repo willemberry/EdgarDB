@@ -48,3 +48,20 @@ python benchmarks/bootstrap_neural.py /tmp/replay.jsonl
 ```
 
 Bootstrap report wording was corrected for full coverage. Precision uses the exact relevant hit count implied by per-query recall and the qrel denominator. The primary lexical trial stores text in both engines. The secondary lexical-id-only trial omits stored body text in Tantivy only, so its storage is asymmetric. Remove stored=True on the text field to reproduce that ablation.
+
+## Expanded corpus
+
+Use SQLite backup to copy the first cohort to a separate file, then use the same controlled environment. Run one process at a time. Use a private, disk-budgeted EDGAR_SOURCE_CACHE outside Git. Resume by repeating the same command with its existing database and event path after any access restrictions clear. The first benchmark sequence exercised resume with 50 already committed XOM filings. Prefix commands with PYTHONPATH=. as shown above.
+
+```sh
+export PYTHONPATH=. SEC_RPS=3
+python benchmarks/live_multiissuer.py --execute --per-issuer 100 --issuers IBM ORCL INTC AMD QCOM TXN CSCO CRM ADBE NFLX DIS NKE MCD SBUX HD LOW V MA C WFC --database /tmp/expanded.sqlite --events /tmp/expanded.events
+# Back up expanded.sqlite to enddb.sqlite before the last stage.
+python benchmarks/live_multiissuer.py --execute --per-issuer 75 --issuers T VZ TMUS CMCSA FDX DUK SO NEE COP SLB EOG BMY LLY MRK ABBV TMO ABT BA RTX LMT --database /tmp/enddb.sqlite --events /tmp/enddb.events
+python benchmarks/reconcile_live.py /tmp/enddb.sqlite
+python benchmarks/live_queries.py /tmp/enddb.sqlite
+```
+
+The first cohort ran during development, before acceptance recording was added. Later cohorts include acceptance and decoded hashes. Local first_seen cannot be backdated. Dates and the list of eligible submissions may change upstream. Compare the compressed event logs and digests before interpreting differences. Each summary includes cumulative database counts and per-invocation timings.
+
+For the additional Tantivy baseline run `PYTHONPATH=. python benchmarks/fiqa_tantivy.py /tmp/fiqa.zip /tmp/tantivyraw`. Ensure the compressed neural topic artifact is present. The two-stage measurements use the same host and qrels at different times. The Tantivy timing covers parsing, search and stored ID retrieval. The EdgarDB BM25 path also computes counts, joins and response excerpts. Do not interpret the cross-run latency ratio as an isolated engine comparison. The XOM comparison uses a narrower common task. Use `python benchmarks/check_manifest.py /tmp/enddb.sqlite research/cohort-events.jsonl.gz research/expanded-events.jsonl.gz research/final-events.jsonl.gz --cache /tmp/edgar-cache` on the completed database. Missing local cache objects are counted separately from mismatches.
