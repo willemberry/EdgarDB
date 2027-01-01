@@ -1,0 +1,35 @@
+# Replication notes
+
+Use Python 3.12 on Linux, from repository root. Install the project with semantic extras. Install tantivy==0.27.0 separately for the lexical comparison. These experiments do not add a native runtime requirement to EdgarDB.
+
+## Memory and scheduling
+
+Each memory invocation must run in its own fresh process. Start with an empty output. The 100-reader warmup touches one request per reader. RSS per connection includes the workload and allocator cost. Python heap counts exclude native caches.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 PYTHONPATH=.
+for params in '' '--connections 1' '--connections 100' '--connections 100 --cache 128' '--grow' '--retain' '--mode vector'; do
+    python benchmarks/memory.py $params >> /tmp/memory.jsonl
+done
+python benchmarks/scheduled.py --seconds 8 --rate 600
+python benchmarks/scheduled.py --caps 100 --seconds 7200 --rate 30
+```
+
+The scheduled harness uses 10,000 synthetic passages plus demo, a rolling ten-passage replacement, maintenance every five writes, one verified backup and two database workers. Arrival times use a monotonic clock. At each due time, admit or count a rejection immediately. Rank, vector, fusion and financial requests rotate before admission. Saturation can skew the accepted mix. Completion timing includes queue delay from scheduled time, including scheduler stalls. Report admitted completions divided by wall duration through drain. Drops have no latency sample. Millisecond histograms round up and mark overflow above 30 seconds. Storage for samples is bounded by the configured maximum duration. This differs from the RC2 closed-loop test.
+
+## Genuine data
+
+Set SEC_USER_AGENT privately for one process and SEC_RPS=3. Use a dedicated writable directory. First run with --issuers XOM and the default 50-filing budget, then reuse the database and events with the full cohort and --per-issuer 100. An earlier version recorded the first 50 without decoded text digests. Never bypass a denial. Resume after resolving the cause with the same arguments. Raw databases stay local.
+
+```sh
+PYTHONPATH=. python benchmarks/live_multiissuer.py --execute --database /tmp/sec.db --events /tmp/events.jsonl --issuers XOM
+PYTHONPATH=. python benchmarks/live_multiissuer.py --execute --database /tmp/sec.db --events /tmp/events.jsonl --per-issuer 100
+PYTHONPATH=. python benchmarks/reconcile_live.py /tmp/sec.db
+python benchmarks/compare_lexical.py /tmp/sec.db /tmp/events.jsonl
+python benchmarks/candidates.py /tmp/sec.db > /tmp/pairs.json
+python benchmarks/annotate.py /tmp/pairs.json /tmp/a.json --reviewer A
+python benchmarks/annotate.py /tmp/pairs.json /tmp/b.json --reviewer B
+python benchmarks/annotate.py /tmp/pairs.json /tmp/resolved.json --reviewer C --adjudicate /tmp/a.json /tmp/b.json
+```
+
+Grade blind to rankings. Review full source and relevant cutoff first. Grade relevance 0 for unrelated, 1 for context only, 2 for partial evidence and 3 for direct support. Distinct reviewer IDs are necessary but do not certify human independence. Unweighted Cohen kappa is undefined with unit expected agreement. Candidates are selected by section and keyword with at most two passages per topic. This pool has selection bias. Use independent retrieval pools and issuer-disjoint semantic duplicate review before ranking evaluation.
