@@ -1,0 +1,293 @@
+{
+  "dataset": "Live SEC primary documents; persistent resume database",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "issuers": [
+    {
+      "ticker": "IBM",
+      "before": {},
+      "after": {
+        "10-K": 4,
+        "10-Q": 15,
+        "8-K": 80,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "ORCL",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 51,
+        "8-K/A": 2
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "INTC",
+      "before": {},
+      "after": {
+        "10-K": 4,
+        "10-Q": 15,
+        "8-K": 80,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "AMD",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 72,
+        "8-K/A": 4
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "QCOM",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 58
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "TXN",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 57
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "CSCO",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 75,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "CRM",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 68,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "ADBE",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 58
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "NFLX",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 55,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "DIS",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-K/A": 2,
+        "10-Q": 17,
+        "8-K": 74,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "NKE",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 19,
+        "8-K": 57
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "MCD",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 68,
+        "8-K/A": 4
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "SBUX",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 17,
+        "10-Q/A": 1,
+        "8-K": 74,
+        "8-K/A": 2
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "HD",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 74,
+        "8-K/A": 2
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "LOW",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 63,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "V",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 15,
+        "8-K": 79
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "MA",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 70,
+        "8-K/A": 4
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "C",
+      "before": {},
+      "after": {
+        "10-K": 3,
+        "10-Q": 12,
+        "8-K": 84,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "WFC",
+      "before": {},
+      "after": {
+        "10-K": 4,
+        "10-Q": 14,
+        "10-Q/A": 1,
+        "8-K": 81
+      },
+      "error": null,
+      "pinned_cik": null
+    }
+  ],
+  "forms": {
+    "10-K": 218,
+    "10-K/A": 3,
+    "10-Q": 675,
+    "10-Q/A": 4,
+    "8-K": 2773,
+    "8-K/A": 58
+  },
+  "passages": 2389971,
+  "request_attempts": 1929,
+  "retries": 0,
+  "request_attempt_seconds_including_backoff": 5219.877,
+  "phase_sums_seconds": {
+    "retrieval_seconds": 5902.856,
+    "parsing_seconds": 139.25,
+    "persistence_seconds": 47.435,
+    "extraction_seconds": 0.187
+  },
+  "phase_note": "Request and document retrieval durations may overlap. Parsing includes normalization/segmentation; persistence includes FTS triggers. Only current run phase timings.",
+  "elapsed_seconds": 2047.573,
+  "database_bytes": 721571840,
+  "peak_rss_platform_units": 293504,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "integrity": {
+    "ok": true,
+    "checks": {
+      "sqlite": {
+        "ok": true,
+        "messages": [
+          "ok"
+        ]
+      },
+      "foreign_keys": {
+        "ok": true,
+        "violations": []
+      },
+      "fts": {
+        "ok": true
+      }
+    },
+    "counts": {
+      "company": 40,
+      "filing": 3731,
+      "passage": 2389971,
+      "fact": 87598
+    }
+  }
+}

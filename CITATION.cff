@@ -5,5 +5,5 @@ type: software
 authors:
   - family-names: Berry
     given-names: Willem
-version: 0.9.0
+version: 1.0.0rc2
 license: Apache-2.0

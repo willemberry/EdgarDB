@@ -1,0 +1,297 @@
+{
+  "dataset": "Live SEC primary documents; persistent resume database",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "issuers": [
+    {
+      "ticker": "AAPL",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 51
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "MSFT",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 63,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "NVDA",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 58,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "AMZN",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 57
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "GOOGL",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 63,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "META",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 61,
+        "8-K/A": 3
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "JPM",
+      "before": {},
+      "after": {
+        "10-K": 3,
+        "10-Q": 10,
+        "8-K": 86,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "BAC",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 75
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "GS",
+      "before": {},
+      "after": {
+        "10-K": 4,
+        "10-K/A": 1,
+        "10-Q": 14,
+        "8-K": 81
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "WMT",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 16,
+        "8-K": 78,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "COST",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 72,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "XOM",
+      "before": {
+        "10-K": 2,
+        "10-Q": 8,
+        "8-K": 38,
+        "8-K/A": 2
+      },
+      "after": {
+        "10-K": 4,
+        "10-Q": 15,
+        "8-K": 77,
+        "8-K/A": 4
+      },
+      "error": null,
+      "pinned_cik": 34088
+    },
+    {
+      "ticker": "CVX",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 17,
+        "10-Q/A": 1,
+        "8-K": 74,
+        "8-K/A": 3
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "UNH",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 15,
+        "8-K": 75,
+        "8-K/A": 5
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "JNJ",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 72,
+        "8-K/A": 3
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "PFE",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 18,
+        "8-K": 76,
+        "8-K/A": 1
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "CAT",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 75
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "GE",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 15,
+        "8-K": 73,
+        "8-K/A": 7
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "UPS",
+      "before": {},
+      "after": {
+        "10-K": 6,
+        "10-Q": 18,
+        "8-K": 51
+      },
+      "error": null,
+      "pinned_cik": null
+    },
+    {
+      "ticker": "KO",
+      "before": {},
+      "after": {
+        "10-K": 5,
+        "10-Q": 17,
+        "10-Q/A": 1,
+        "8-K": 77
+      },
+      "error": null,
+      "pinned_cik": null
+    }
+  ],
+  "forms": {
+    "10-K": 107,
+    "10-K/A": 1,
+    "10-Q": 335,
+    "10-Q/A": 2,
+    "8-K": 1395,
+    "8-K/A": 32
+  },
+  "passages": 1273521,
+  "request_attempts": 1941,
+  "retries": 0,
+  "request_attempt_seconds_including_backoff": 5456.18,
+  "phase_sums_seconds": {
+    "retrieval_seconds": 5960.474,
+    "parsing_seconds": 180.823,
+    "persistence_seconds": 52.266,
+    "extraction_seconds": 0.22
+  },
+  "phase_note": "Request and document retrieval durations may overlap. Parsing includes normalization/segmentation; persistence includes FTS triggers. Only current run phase timings.",
+  "elapsed_seconds": 2242.44,
+  "database_bytes": 384794624,
+  "peak_rss_platform_units": 285568,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "integrity": {
+    "ok": true,
+    "checks": {
+      "sqlite": {
+        "ok": true,
+        "messages": [
+          "ok"
+        ]
+      },
+      "foreign_keys": {
+        "ok": true,
+        "violations": []
+      },
+      "fts": {
+        "ok": true
+      }
+    },
+    "counts": {
+      "company": 20,
+      "filing": 1872,
+      "passage": 1273521,
+      "fact": 43613
+    }
+  }
+}

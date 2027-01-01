@@ -1,0 +1,43 @@
+{
+  "platform": "Linux x86_64",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "documents": 400,
+  "passages": 19600,
+  "input_bytes": 2715150,
+  "fts_bytes": 2056192,
+  "parse_docs_s": 1262.8,
+  "index_docs_s": 485.6,
+  "lookup_ms": {
+    "p50": 0.0297,
+    "p95": 0.0727,
+    "p99": 0.0943
+  },
+  "lexical_ms": {
+    "p50": 9.1827,
+    "p95": 20.5707,
+    "p99": 24.7361
+  },
+  "handler_ms": {
+    "p50": 8.086,
+    "p95": 13.7423,
+    "p99": 17.9455
+  },
+  "sample_quality": {
+    "lexical": {
+      "recall@5": 0.7857,
+      "mrr@5": 0.875,
+      "ndcg@5": 0.8586
+    },
+    "semantic": {
+      "recall@5": 0.8393,
+      "mrr@5": 0.875,
+      "ndcg@5": 0.875
+    },
+    "hybrid": {
+      "recall@5": 0.9107,
+      "mrr@5": 1.0,
+      "ndcg@5": 0.9836
+    }
+  }
+}

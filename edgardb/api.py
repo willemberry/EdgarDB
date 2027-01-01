@@ -15,6 +15,7 @@ from urllib.parse import parse_qsl
 from .finance import FIELDS, RATIOS, statements
 from .research import search, sections, compare
 from .store import connect, ROOT, ALLOWED
+from .admission import ReadAdmission
 
 BASE = "/api/v1"
 PAGE = "limit offset"
@@ -26,14 +27,15 @@ ROUTES = {
     "/companies/{ticker}/filings":"form start end "+PAGE,
     "/companies/{ticker}/financials":FIN,
     "/companies/{ticker}/metrics":FIN,
+    "/companies/{ticker}/revisions":"metric end as_of unit",
     "/filings":"form start end "+PAGE,
     "/filings/{id}":"",
     "/filings/{id}/sections":"",
-    "/search":"q ticker company form section start end mode weight "+PAGE,
+    "/search":"q ticker company form section start end mode weight pool "+PAGE,
     "/compare":"a b ticker form first second currency",
 }
-NUMBERS = {"limit":(1, 100), "offset":(0, 1000000), "years":(1, 100), "first":(1900, 2200), "second":(1900, 2200)}
-OPTIONS = {"mode":["lexical", "semantic", "hybrid"], "period":["annual", "quarterly"],
+NUMBERS = {"pool":(1, 512), "limit":(1, 100), "offset":(0, 1000000), "years":(1, 100), "first":(1900, 2200), "second":(1900, 2200)}
+OPTIONS = {"mode":["lexical", "semantic", "hybrid", "vector", "ranked", "fusion"], "period":["annual", "quarterly"],
            "form":sorted(ALLOWED), "format":["json", "csv"]}
 DATES = {"as_of", "start", "end"}
 
@@ -58,14 +60,17 @@ def openapi():
         for k in re.findall(r"{(\w+)}", path)+params.split():
             location = "path" if "{"+k+"}" in path else "query"
             fields.append({"name":k, "in":location, "schema":schema(k),
-                           "required":location == "path" or path == "/search" and k == "q"})
+                           "required":location == "path" or path == "/search" and k == "q" or path.endswith("/revisions") and k!="unit"})
         responses = {str(n):{"description":t} for n, t in [(200, "Success"), (400, "Invalid query"),
-                                                          (404, "Missing resource"), (429, "Request limit reached")]}
+                                                          (404, "Missing resource"), (429, "Request limit reached"), (500, "Internal error")]}
+        for code in ("400","404","429","500"):
+            responses[code]["content"] = {"application/json":{"schema":{"type":"object",
+                "required":["error"],"properties":{"error":{"type":"string"}}}}}
         responses["200"]["content"]={"application/json":{"schema":{"type":"object"}}}
         if "format" in params:
             responses["200"]["content"]["text/csv"]={"schema":{"type":"string"}}
         paths[BASE+path]={"get":dict(parameters=fields, responses=responses, summary=path)}
-    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"0.9.0"}, "paths":paths}
+    return {"openapi":"3.1.0", "info":{"title":"EdgarDB", "version":"1.0.0rc2"}, "paths":paths}
 
 
 def validate(params, allowed):
@@ -120,6 +125,8 @@ def dispatch(db, path, params):
             raise ValueError("Missing query")
         return search(db, **p)
     if path == "/compare":
+        if ("a" in p or "b" in p) and set(p).intersection({"ticker", "first", "second", "form"}):
+            raise ValueError("Do not mix accession and annual comparison selectors")
         if all(k in p for k in ("ticker", "first", "second")):
             if p.get("form", "10-K") not in ("10-K", "20-F"):
                 raise ValueError("For quarters use a and b accession IDs")
@@ -151,6 +158,12 @@ def dispatch(db, path, params):
         company = one(db, "SELECT * FROM company WHERE ticker=?", (match[1].upper().replace(".", "-"),))
         if route.endswith("}"):
             return company
+        if route.endswith("/revisions"):
+            from .history import revisions
+            if not {"metric","end","as_of"}<=p.keys():
+                raise ValueError("Supply metric, end and as_of")
+            rows=revisions(db,company["cik"],**p)
+            return dict(items=rows,total=len(rows),cik=company["cik"],cutoff="filing date")
         if route.endswith(("/financials", "/metrics")):
             fmt = p.pop("format", "json")
             rows = statements(db, company["cik"], **p)
@@ -201,12 +214,15 @@ class Limit:
 
 
 limiter = Limit(int(os.getenv("API_RPM", "180")))
+admission = ReadAdmission(int(os.getenv("API_READ_SLOTS", "2")), int(os.getenv("API_READ_QUEUE", "250")))
 ASSETS = {"/":("index.html", "text/html"), "/app.js":("app.js", "text/javascript"), "/style.css":("style.css", "text/css")}
 
 
 def response(path, query="", ip="local"):
     mime = "application/json"
     try:
+        if len(query) > 8192 or len(path) > 1024:
+            raise ValueError("Query too long")
         if path in ASSETS:
             file, mime = ASSETS[path]
             return 200, mime, (ROOT/"static"/file).read_bytes()
@@ -217,8 +233,16 @@ def response(path, query="", ip="local"):
         else:
             if not path.startswith(BASE+"/"):
                 raise LookupError("Unknown path")
-            with closing(connect()) as db:
-                obj = dispatch(db, path[len(BASE):], dict(parse_qsl(query, max_num_fields=25)))
+            pairs = parse_qsl(query, max_num_fields=25, keep_blank_values=True)
+            if len(dict(pairs)) != len(pairs):
+                raise ValueError("Duplicate parameter")
+            with admission.slot(timeout=5) as granted:
+                if not granted:
+                    return 429, mime, b'{"error":"Read capacity reached; retry later"}'
+                with closing(connect()) as db:
+                    db.execute("PRAGMA query_only=ON")
+                    db.execute("BEGIN")
+                    obj = dispatch(db, path[len(BASE):], dict(pairs))
         if isinstance(obj, str):
             return 200, "text/csv", obj.encode()
         return 200, mime, json.dumps(obj, allow_nan=False).encode()
@@ -235,8 +259,9 @@ HEADERS = {"X-Content-Type-Options":"nosniff", "Content-Security-Policy":
 
 def application(env, start):
     from http import HTTPStatus
-    code, mime, body = response(env["PATH_INFO"], env["QUERY_STRING"], env["REMOTE_ADDR"])
-    if env["REQUEST_METHOD"] != "GET":
+    if env["REQUEST_METHOD"] == "GET":
+        code, mime, body = response(env["PATH_INFO"], env["QUERY_STRING"], env["REMOTE_ADDR"])
+    else:
         code, mime, body = 405, "application/json", b'{"error":"GET required"}'
     start(f"{code} {HTTPStatus(code).phrase}", [("Content-Type", mime+"; charset=utf-8"), *HEADERS.items()])
     return [body]

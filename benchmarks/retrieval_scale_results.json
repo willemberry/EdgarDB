@@ -1,0 +1,85 @@
+{
+  "dataset": "seeded synthetic topic passages, seed 17, 20 issuers",
+  "passages": 60000,
+  "filings": 200,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "index_seconds": 3.306,
+  "candidate_limit": 256,
+  "samples": 15,
+  "queries": [
+    {
+      "query": "supply chain",
+      "mode": "lexical",
+      "returned": 20,
+      "total": 12000,
+      "retrieval": null,
+      "p50_ms": 22.476,
+      "p95_ms": 35.884
+    },
+    {
+      "query": "supply chain",
+      "mode": "hybrid",
+      "returned": 20,
+      "total": 256,
+      "retrieval": {
+        "scope": "fts_candidates",
+        "candidate_limit": 256,
+        "candidates": 256,
+        "lexical_candidates": 256,
+        "approximate": true
+      },
+      "p50_ms": 47.928,
+      "p95_ms": 64.2
+    },
+    {
+      "query": "artificial intelligence",
+      "mode": "lexical",
+      "returned": 20,
+      "total": 12000,
+      "retrieval": null,
+      "p50_ms": 18.845,
+      "p95_ms": 21.046
+    },
+    {
+      "query": "artificial intelligence",
+      "mode": "hybrid",
+      "returned": 20,
+      "total": 256,
+      "retrieval": {
+        "scope": "fts_candidates",
+        "candidate_limit": 256,
+        "candidates": 256,
+        "lexical_candidates": 256,
+        "approximate": true
+      },
+      "p50_ms": 47.263,
+      "p95_ms": 65.857
+    },
+    {
+      "query": "cybersecurity incident",
+      "mode": "lexical",
+      "returned": 20,
+      "total": 12000,
+      "retrieval": null,
+      "p50_ms": 19.995,
+      "p95_ms": 35.323
+    },
+    {
+      "query": "cybersecurity incident",
+      "mode": "hybrid",
+      "returned": 20,
+      "total": 256,
+      "retrieval": {
+        "scope": "fts_candidates",
+        "candidate_limit": 256,
+        "candidates": 256,
+        "lexical_candidates": 256,
+        "approximate": true
+      },
+      "p50_ms": 47.033,
+      "p95_ms": 77.446
+    }
+  ]
+}

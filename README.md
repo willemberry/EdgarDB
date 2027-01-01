@@ -1,20 +1,35 @@
 # EdgarDB
 
+[Engineering guide and 100 interview questions](docs/engineering-guide/README.md)
+
+[Research report](research/PAPER.md) · [Temporal history and MCP quickstart](docs/research-tools.md) · [Governance](GOVERNANCE.md)
+
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-234667)](pyproject.toml) [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-175954)](LICENSE) [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5-315575)](edgardb/001.sql)
 
 Search SEC disclosures, trace a financial observation to its filing and compare what an issuer changed between reporting periods. A local-first research tool with a Python client, versioned HTTP API and TypeScript workspace.
 
-**Version 0.9.0 · prerelease.** The offline dataset contains short excerpts and 51 transcribed observations from 11 annual reports across 10 issuers. The full ingestion path needs a live SEC smoke test. No public service is operated by this project.
+**Version 1.0.0rc2 — release candidate, not stable.** Run locally with bundled, clearly labeled excerpts or ingest genuine SEC primary filings. No hosted service or PyPI release is implied.
 
 ![Research workspace with the offline dataset](docs/home.png)
+
+- [Architecture](ARCHITECTURE.md) — storage, retrieval, financial provenance and concurrency.
+- [Benchmarks](BENCHMARKS.md) — actual results, raw artifacts, commands and caveats.
+- [Release readiness and reviewer checklist](docs/release-readiness.md) — outstanding gates and release procedure.
+
+The [preserved 40-issuer benchmark](research/expanded.json) indexed **3,731 genuine filings and 2,389,971 passages**. A [later 60-issuer run](research/final-summary.json) reached 5,230 filings and 3,294,557 passages. Only the summary survived for its last batch. The [full FiQA run](research/full/metrics.json) measured hybrid nDCG@10 of .367589 versus .234585 for ranked BM25 across 648 test topics.
+
+Ranked BM25 remains the recommended general search mode. Optional MiniLM/FAISS is experimental, pending independent SEC-specific evaluation.
 
 ## Start locally
 
 Python 3.10+ with SQLite FTS5 is enough for the basic application. The compiled UI ships with the package. From the project root run
 
 ```sh
-python3 -m edgardb.cli demo
-python3 -m edgardb.cli serve
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+edgardb demo
+edgardb serve
 ```
 
 Open [localhost:8000](http://localhost:8000). On macOS, `Start.command` runs both commands. The demo is idempotent. Search for `"supply chain"`, open Apple, select a financial value to inspect its sources, then compare its two annual filings.
@@ -27,7 +42,7 @@ docker compose up --build -d
 docker compose exec app edgardb demo
 ```
 
-The database lives in a named volume. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
+The database lives in a named volume. Use `edgardb audit-index` with ingestion paused to check SQLite, foreign keys and FTS postings against stored passage content without repair. `docker compose down` stops the app. Copy a SQLite database with the SQLite backup API if a writer is active.
 
 ## Load company disclosures
 
@@ -37,13 +52,14 @@ Install with `python3 -m pip install ".[server,semantic]"` in a virtual environm
 edgardb ingest AAPL MSFT --form 10-K --start 2024-01-01 --end 2025-12-31
 edgardb ingest BRK-B,NVDA --form 10-Q --form 10-Q/A --start 2025-01-01
 edgardb status
+edgardb audit-index
 edgardb search '"supply chain"' --form 10-K
 edgardb search 'artificial intelligence' --mode hybrid --ticker MSFT
 edgardb financials MSFT --period annual --years 5 --as-of 2025-12-31
 edgardb compare AAPL 2024 2025
 ```
 
-An unbounded first import scans the issuer's supported history. Start with a narrow window. A later unfiltered import uses a seven-day overlap after a successful unbounded run. Use `--refresh` to re-fetch or explicit dates to backfill. A single process defaults to three requests per second with a ceiling of eight. Run one writer and account for other traffic from the same network. Review the [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) and [EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
+An unbounded first import scans the issuer's supported history. Start with a narrow window. A later unfiltered import uses a seven-day overlap after a successful unbounded run. Use `--refresh` to re-fetch or explicit dates to backfill. A single process defaults to three requests per second with a ceiling of three. Run one writer and account for other traffic from the same network. Review the [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data) and [EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces).
 
 ## Compare disclosures
 
@@ -81,44 +97,18 @@ Demo health response
 {"companies":10,"filings":11,"samples":11,"passages":13,"observations":51,"status":"ok"}
 ```
 
-[OpenAPI](docs/openapi.json) · [API guide](docs/api.md) · [Architecture and methodology](docs/engineering.md) · [Decisions](docs/decisions.md)
+[OpenAPI](docs/openapi.json) · [API guide](docs/api.md) · [Architecture](ARCHITECTURE.md) · [Decisions](docs/decisions.md)
 
-## How it works
+## Engineering
 
-```mermaid
-flowchart TD
-  A[SEC submissions] --> B[Accession discovery]
-  B --> C[Primary document parser]
-  D[Company Facts] --> E[Observation mapping]
-  C --> F[(SQLite and FTS5)]
-  E --> F
-  F --> G[Search, financials and comparison]
-  G --> H[HTTP API]
-  G --> I[CLI]
-  H --> J[TypeScript UI]
-  H --> K[Python SDK]
-```
-
-FTS5 scores passages with BM25. Optional local latent semantic analysis uses a truncated singular value decomposition. Hybrid retrieval combines ranks. The UI exposes filing date, section, issuer and form filters, source links, comparative tables and CSV downloads. Financial data uses explicit units, filing-date cutoffs and separate annual and quarterly contexts. A missing operand leaves a blank value.
-
-## Local measurements
-
-On one Apple M2 with 16 GB memory, 400 synthetic documents produced 19,600 indexed passages. Parsing ran at 3,009 documents/s and indexing pre-parsed documents at 863 documents/s. FTS tables occupied 2,056,192 bytes. Network, SEC latency and concurrent users are excluded.
-
-| Operation, ms | p50 | p95 | p99 |
-|---|---:|---:|---:|
-| Document lookup | 0.034 | 0.036 | 0.037 |
-| Lexical search | 3.600 | 5.272 | 6.055 |
-| Search handler including JSON | 3.991 | 4.799 | 5.604 |
-
-A separate eight-query evaluation on the 13 selected passages yielded nDCG@5 of 0.859 lexical, 0.875 semantic and 0.984 hybrid. This is a smoke test with hand-authored judgments. [Method and reproduction](benchmarks/README.md) · [Raw measurements](benchmarks/results.json)
+SQLite WAL transactions store filings, passages and financial observations, with FTS5 triggers maintaining the lexical index. The API serves a coherent database snapshot per request. Optional dense retrieval uses persisted vectors, exact cosine and snapshot-bound HNSW; financial comparisons carry accession-level evidence. See the [architecture diagram](ARCHITECTURE.md), [database schema](docs/schema.md), [benchmark methodology](BENCHMARKS.md) and [CLI help](docs/walkthrough.md).
 
 ## Limits and verification
 
 - Single-writer, single-host design. Keep it on a trusted network. The process-local request limiter provides no authentication.
-- 10-K, 10-Q, 8-K, 20-F, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
-- Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy and at most 1,500 filtered passages.
+- 10-K, 10-Q, 8-K, 20-F, 6-K, S-1, DEF 14A, 13F-HR and their /A forms are eligible for primary document retrieval. Exhibits, separate 13F holdings tables, embedded PDF OCR and custom XBRL extensions are outside scope.
+- Text extraction and section boundaries are heuristic. An excerpt match may be a table of contents. Exact phrases cannot cross passage boundaries. Semantic and hybrid modes require NumPy (except hybrid at lexical weight 1). Large scopes use bounded candidate reranking; totals are candidate counts, not exhaustive corpus matches.
 - Review [financial conventions](docs/engineering.md) before using results. Company Facts can change. A filing date cannot resolve intraday availability.
-- Local checks passed for 16 backend tests and DOM workflows. WebKit screenshots show rendered DOM snapshots. Live SEC ingestion, the FastAPI adapter, Docker builds, Chromium and hosted CI still need independent validation.
+- Use the [release checklist](docs/release-readiness.md) for validation scope. See [the walkthrough](docs/walkthrough.md) for a short demo, notebook and deployment instructions.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, builds and review expectations. Licensed under [Apache 2.0](LICENSE). The license applies to project code. Filing excerpts remain attributable to the linked issuers.

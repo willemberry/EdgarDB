@@ -5,24 +5,54 @@ import re
 import sqlite3
 import unicodedata
 from html.parser import HTMLParser
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-FORMS = ("10-K", "10-Q", "8-K", "20-F", "S-1", "DEF 14A", "13F-HR")
+FORMS = ("10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR")
 ALLOWED = set(FORMS) | {f + "/A" for f in FORMS}
 
 
-def connect(path=None) -> sqlite3.Connection:
-    db = sqlite3.connect(path or os.getenv("EDGAR_DB", "edgar.db"), timeout=20)
+SCHEMA_VERSION = 2
+
+
+def connect(path=None, *, readonly=False) -> sqlite3.Connection:
+    path = path or os.getenv("EDGAR_DB", "edgar.db")
+    target = Path(path).resolve().as_uri()+"?mode=ro" if readonly else path
+    db = sqlite3.connect(target, timeout=20, uri=readonly)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys=ON")
-    version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version == 0:
-        db.execute("PRAGMA journal_mode=WAL")
-        db.executescript((ROOT / "001.sql").read_text())
-    elif version != 1:
-        raise RuntimeError("Unsupported schema version")
-    return db
+    try:
+        db.execute("PRAGMA foreign_keys=ON")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if readonly:
+            db.execute("PRAGMA query_only=ON")
+            if version != SCHEMA_VERSION:
+                raise RuntimeError("Snapshot schema version is unsupported")
+            return db
+        if version == 0:
+            db.execute("PRAGMA auto_vacuum=INCREMENTAL")
+            db.execute("PRAGMA journal_mode=WAL")
+            db.executescript((ROOT / "001.sql").read_text())
+            version = 1
+        if version == 1:
+            db.executescript((ROOT / "002.sql").read_text())
+            version = 2
+        if version != SCHEMA_VERSION:
+            raise RuntimeError("Unsupported schema version")
+        return db
+    except BaseException:
+        db.close()
+        raise
+
+
+@contextmanager
+def read_snapshot(db):
+    """A nested SQLite read transaction without committing caller writes."""
+    db.execute("SAVEPOINT edgardb_read")
+    try:
+        yield
+    finally:
+        db.execute("RELEASE edgardb_read")
 
 
 def clean(value: str) -> str:
@@ -98,12 +128,27 @@ def parse(html: str, form: str) -> list[tuple[str, str]]:
     return result
 
 
-def save(db, cik, accession, form, filed, report, url, passages, sample=False):
+def save(db, cik, accession, form, filed, report, url, passages, sample=False, *, source=None):
     digest = hashlib.sha256(repr(passages).encode()).hexdigest()
     with db:
-        old = db.execute("SELECT digest,sample FROM filing WHERE id=?", (accession,)).fetchone()
-        if old and (old["digest"] == digest or sample and not old["sample"]):
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        old = db.execute("SELECT digest,sample,cik,form,filed,report,url FROM filing WHERE id=?", (accession,)).fetchone()
+        if old and sample and not old["sample"]:
             return False
+        if old and old["cik"] != cik:
+            raise ValueError("Accession already belongs to a different issuer")
+        if source is not None:
+            from .evidence import record
+            record(db,accession,*source)
+        if old and old["digest"] == digest and old["sample"] == sample:
+            metadata = (form, filed, report, url)
+            if tuple(old[k] for k in ("form", "filed", "report", "url")) == metadata:
+                return False
+            # Correct source metadata without deleting unchanged passages and vectors.
+            db.execute("UPDATE filing SET form=?,filed=?,report=?,url=?,ingested=CURRENT_TIMESTAMP WHERE id=?",
+                       (*metadata, accession))
+            return True
         if not sample:
             db.execute("DELETE FROM fact WHERE cik=? AND accession=? AND source='sample'", (cik, accession))
         db.execute("DELETE FROM filing WHERE id=?", (accession,))
@@ -112,3 +157,31 @@ def save(db, cik, accession, form, filed, report, url, passages, sample=False):
         db.executemany("INSERT INTO passage(filing,section,body) VALUES(?,?,?)",
                        ((accession, s, b) for s, b in passages))
     return True
+
+
+def audit_index(db):
+    """Validate database and external-content FTS consistency without repair.
+
+    FTS5's rank=1 integrity check compares the inverted index with the
+    external passage table; counting rows in an external-content FTS table
+    alone would not detect missing postings. Run with no ingestion writer.
+    """
+    checks = {}
+    db.execute("SAVEPOINT edgardb_audit")
+    try:
+        messages = [row[0] for row in db.execute("PRAGMA integrity_check")]
+        checks["sqlite"] = {"ok": messages == ["ok"], "messages": messages}
+        violations = [list(row) for row in db.execute("PRAGMA foreign_key_check")]
+        checks["foreign_keys"] = {"ok": not violations, "violations": violations}
+        try:
+            db.execute("INSERT INTO corpus(corpus,rank) VALUES('integrity-check',1)")
+            checks["fts"] = {"ok": True}
+        except sqlite3.DatabaseError as exc:
+            checks["fts"] = {"ok": False, "message": str(exc)}
+        counts = {table: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                  for table in ("company", "filing", "passage", "fact")}
+        return {"ok": all(check["ok"] for check in checks.values()),
+                "checks": checks, "counts": counts}
+    finally:
+        db.execute("ROLLBACK TO edgardb_audit")
+        db.execute("RELEASE edgardb_audit")

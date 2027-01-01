@@ -1,0 +1,362 @@
+{
+  "dataset": "10,000 generated passages + bundled demo data; not SEC ingestion",
+  "target_seconds_per_level": 6.0,
+  "read_slots": 2,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "peak_rss_platform_units": 536780,
+  "levels": [
+    {
+      "readers": 1,
+      "wall_seconds": 6.013,
+      "read_queries": 2326,
+      "queries_per_second": 386.802,
+      "per_mode": {
+        "ranked": {
+          "count": 582,
+          "p50_ms": 3.78,
+          "p95_ms": 5.365,
+          "p99_ms": 7.733
+        },
+        "fusion": {
+          "count": 582,
+          "p50_ms": 4.572,
+          "p95_ms": 7.499,
+          "p99_ms": 12.006
+        },
+        "vector": {
+          "count": 581,
+          "p50_ms": 1.551,
+          "p95_ms": 2.312,
+          "p99_ms": 5.842
+        },
+        "financials": {
+          "count": 581,
+          "p50_ms": 0.326,
+          "p95_ms": 0.565,
+          "p99_ms": 1.683
+        }
+      },
+      "writer_batches": 53,
+      "queue_p95_ms": 0.008,
+      "min_reads_per_reader": 2326,
+      "cpu_seconds": 6.664,
+      "writer_p95_ms": 16.011,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 2447312,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10543,
+        10543
+      ]
+    },
+    {
+      "readers": 10,
+      "wall_seconds": 6.023,
+      "read_queries": 2423,
+      "queries_per_second": 402.274,
+      "per_mode": {
+        "ranked": {
+          "count": 606,
+          "p50_ms": 22.959,
+          "p95_ms": 39.757,
+          "p99_ms": 65.852
+        },
+        "fusion": {
+          "count": 608,
+          "p50_ms": 25.854,
+          "p95_ms": 46.834,
+          "p99_ms": 91.948
+        },
+        "vector": {
+          "count": 605,
+          "p50_ms": 22.808,
+          "p95_ms": 41.584,
+          "p99_ms": 74.399
+        },
+        "financials": {
+          "count": 604,
+          "p50_ms": 19.583,
+          "p95_ms": 33.297,
+          "p99_ms": 59.798
+        }
+      },
+      "writer_batches": 50,
+      "queue_p95_ms": 32.18,
+      "min_reads_per_reader": 237,
+      "cpu_seconds": 9.164,
+      "writer_p95_ms": 25.613,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 5454912,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10513,
+        10513
+      ]
+    },
+    {
+      "readers": 25,
+      "wall_seconds": 6.085,
+      "read_queries": 2365,
+      "queries_per_second": 388.665,
+      "per_mode": {
+        "ranked": {
+          "count": 593,
+          "p50_ms": 61.098,
+          "p95_ms": 97.317,
+          "p99_ms": 117.287
+        },
+        "fusion": {
+          "count": 593,
+          "p50_ms": 64.141,
+          "p95_ms": 102.625,
+          "p99_ms": 126.34
+        },
+        "vector": {
+          "count": 589,
+          "p50_ms": 59.894,
+          "p95_ms": 98.848,
+          "p99_ms": 116.784
+        },
+        "financials": {
+          "count": 590,
+          "p50_ms": 56.72,
+          "p95_ms": 96.709,
+          "p99_ms": 111.545
+        }
+      },
+      "writer_batches": 52,
+      "queue_p95_ms": 93.253,
+      "min_reads_per_reader": 93,
+      "cpu_seconds": 9.165,
+      "writer_p95_ms": 23.931,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 3197152,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10533,
+        10533
+      ]
+    },
+    {
+      "readers": 50,
+      "wall_seconds": 6.175,
+      "read_queries": 2082,
+      "queries_per_second": 337.19,
+      "per_mode": {
+        "ranked": {
+          "count": 522,
+          "p50_ms": 143.532,
+          "p95_ms": 212.607,
+          "p99_ms": 249.285
+        },
+        "fusion": {
+          "count": 518,
+          "p50_ms": 140.618,
+          "p95_ms": 220.503,
+          "p99_ms": 245.349
+        },
+        "vector": {
+          "count": 520,
+          "p50_ms": 137.202,
+          "p95_ms": 206.061,
+          "p99_ms": 235.008
+        },
+        "financials": {
+          "count": 522,
+          "p50_ms": 138.652,
+          "p95_ms": 203.824,
+          "p99_ms": 245.064
+        }
+      },
+      "writer_batches": 51,
+      "queue_p95_ms": 203.919,
+      "min_reads_per_reader": 41,
+      "cpu_seconds": 8.964,
+      "writer_p95_ms": 25.8,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 5582632,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10523,
+        10523
+      ]
+    },
+    {
+      "readers": 100,
+      "wall_seconds": 6.298,
+      "read_queries": 1918,
+      "queries_per_second": 304.536,
+      "per_mode": {
+        "ranked": {
+          "count": 477,
+          "p50_ms": 284.956,
+          "p95_ms": 626.842,
+          "p99_ms": 749.402
+        },
+        "fusion": {
+          "count": 480,
+          "p50_ms": 286.475,
+          "p95_ms": 685.807,
+          "p99_ms": 744.609
+        },
+        "vector": {
+          "count": 480,
+          "p50_ms": 282.307,
+          "p95_ms": 620.619,
+          "p99_ms": 730.374
+        },
+        "financials": {
+          "count": 481,
+          "p50_ms": 281.707,
+          "p95_ms": 597.675,
+          "p99_ms": 734.507
+        }
+      },
+      "writer_batches": 50,
+      "queue_p95_ms": 612.011,
+      "min_reads_per_reader": 19,
+      "cpu_seconds": 9.102,
+      "writer_p95_ms": 43.987,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 3003512,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10513,
+        10513
+      ]
+    },
+    {
+      "readers": 250,
+      "wall_seconds": 6.726,
+      "read_queries": 1812,
+      "queries_per_second": 269.417,
+      "per_mode": {
+        "ranked": {
+          "count": 451,
+          "p50_ms": 823.931,
+          "p95_ms": 1419.2,
+          "p99_ms": 1451.192
+        },
+        "fusion": {
+          "count": 456,
+          "p50_ms": 777.846,
+          "p95_ms": 1385.105,
+          "p99_ms": 1448.457
+        },
+        "vector": {
+          "count": 452,
+          "p50_ms": 807.765,
+          "p95_ms": 1391.39,
+          "p99_ms": 1443.919
+        },
+        "financials": {
+          "count": 453,
+          "p50_ms": 809.28,
+          "p95_ms": 1421.787,
+          "p99_ms": 1445.883
+        }
+      },
+      "writer_batches": 50,
+      "queue_p95_ms": 1402.516,
+      "min_reads_per_reader": 7,
+      "cpu_seconds": 9.151,
+      "writer_p95_ms": 31.796,
+      "maintenance": [
+        "compact",
+        "verified_snapshot",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact",
+        "compact"
+      ],
+      "max_sampled_wal_bytes": 3003512,
+      "errors": 0,
+      "error_examples": [],
+      "integrity": true,
+      "vector_coverage": [
+        10513,
+        10513
+      ]
+    }
+  ]
+}

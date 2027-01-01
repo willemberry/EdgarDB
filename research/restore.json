@@ -1,0 +1,11 @@
+{
+  "source_sha256": "54d347b6fc218dafce5d13b24c3eb1cd01878cc53e0644eb44e3bdac83e15c21",
+  "counts": {
+    "company": 20,
+    "filing": 1872,
+    "passage": 1273521,
+    "fact": 43613,
+    "passage_vector": 0
+  },
+  "wal": true
+}

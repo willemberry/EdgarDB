@@ -1,0 +1,306 @@
+{
+  "cases": [
+    {
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "period": "2025-09-27",
+      "filed": "2025-10-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "metric": "revenue",
+      "expected_usd": 416161000000,
+      "api_usd": 416161000000.0,
+      "provenance": [
+        {
+          "accession": "0000320193-25-000079",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "filed": "2025-10-31",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "USD",
+          "value": "416161000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "primary_row": [
+          "Total net sales 416,161 391,035 383,285"
+        ],
+        "context": [
+          "CONSOLIDATED STATEMENTS OF OPERATIONS",
+          "(In millions, except number of shares, which are reflected in thousands, and per-share amounts)",
+          "Years ended",
+          "September 27,",
+          "2025 September 28,",
+          "2024 September 30,",
+          "Net sales:",
+          "Products $ 307,003 $ 294,866 $ 298,085",
+          "Services 109,158 96,169 85,200"
+        ],
+        "normalized_row_sha256": "ae55837009db8ff1835b74673d026576012ce16a306496cd6ad373ffff96a65a"
+      },
+      "earlier_cutoff": "2025-10-30",
+      "no_lookahead": true,
+      "status": "matched"
+    },
+    {
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "period": "2025-09-27",
+      "filed": "2025-10-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "metric": "net_income",
+      "expected_usd": 112010000000,
+      "api_usd": 112010000000.0,
+      "provenance": [
+        {
+          "accession": "0000320193-25-000079",
+          "concept": "us-gaap:NetIncomeLoss",
+          "filed": "2025-10-31",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "unit": "USD",
+          "value": "112010000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+        "primary_row": [
+          "Net income $ 112,010 $ 93,736 $ 96,995"
+        ],
+        "context": [
+          "CONSOLIDATED STATEMENTS OF OPERATIONS",
+          "(In millions, except number of shares, which are reflected in thousands, and per-share amounts)",
+          "Years ended",
+          "September 27,",
+          "2025 September 28,",
+          "2024 September 30,",
+          "Net sales:",
+          "Products $ 307,003 $ 294,866 $ 298,085",
+          "Services 109,158 96,169 85,200",
+          "Total net sales 416,161 391,035 383,285"
+        ],
+        "normalized_row_sha256": "2c518f18f5bcebeab0a031685147f345f4fe14b70fdadab8a3a526824eb50533"
+      },
+      "earlier_cutoff": "2025-10-30",
+      "no_lookahead": true,
+      "status": "matched"
+    },
+    {
+      "ticker": "MSFT",
+      "accession": "0000950170-25-100235",
+      "period": "2025-06-30",
+      "filed": "2025-07-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+      "metric": "revenue",
+      "expected_usd": 281724000000,
+      "api_usd": 281724000000.0,
+      "provenance": [
+        {
+          "accession": "0000950170-25-100235",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "filed": "2025-07-30",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "unit": "USD",
+          "value": "281724000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "INCOME STATEMENTS",
+        "primary_row": [
+          "Total revenue",
+          "281,724",
+          "245,122",
+          "211,915"
+        ],
+        "context": [
+          "INCOME STATEMENTS",
+          "(In millions, except per share amounts)",
+          "Year Ended June 30,",
+          "Revenue:",
+          "Product",
+          "$",
+          "63,946",
+          "$",
+          "64,773",
+          "$"
+        ],
+        "normalized_row_sha256": "9fe3081c5f9606999a3081353c4475bc2058fdc03a900b30d9b1835f83a73cd2"
+      },
+      "earlier_cutoff": "2025-07-29",
+      "no_lookahead": true,
+      "status": "matched"
+    },
+    {
+      "ticker": "NVDA",
+      "accession": "0001045810-25-000023",
+      "period": "2025-01-26",
+      "filed": "2025-02-26",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+      "metric": "revenue",
+      "expected_usd": 130497000000,
+      "api_usd": 130497000000.0,
+      "provenance": [
+        {
+          "accession": "0001045810-25-000023",
+          "concept": "us-gaap:Revenues",
+          "filed": "2025-02-26",
+          "start": "2024-01-29",
+          "end": "2025-01-26",
+          "unit": "USD",
+          "value": "130497000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/0001045810-25-000023-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "Consolidated Statements of Income",
+        "primary_row": [
+          "Revenue $ 130,497 $ 60,922 $ 26,974"
+        ],
+        "context": [
+          "Consolidated Statements of Income",
+          "(In millions, except per share data)",
+          "Year Ended",
+          "Jan 26, 2025 Jan 28, 2024 Jan 29, 2023"
+        ],
+        "normalized_row_sha256": "7d4b52a146975f672738886a2a1ffdf2c1ca58f9189cb1ee7d05f7344b98a81b"
+      },
+      "earlier_cutoff": "2025-02-25",
+      "no_lookahead": true,
+      "status": "matched"
+    },
+    {
+      "ticker": "AMZN",
+      "accession": "0001018724-25-000004",
+      "period": "2024-12-31",
+      "filed": "2025-02-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+      "metric": "assets",
+      "expected_usd": 624894000000,
+      "api_usd": 624894000000.0,
+      "provenance": [
+        {
+          "accession": "0001018724-25-000004",
+          "concept": "us-gaap:Assets",
+          "filed": "2025-02-07",
+          "start": "",
+          "end": "2024-12-31",
+          "unit": "USD",
+          "value": "624894000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/0001018724-25-000004-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "CONSOLIDATED BALANCE SHEETS",
+        "primary_row": [
+          "Total assets $ 527,854 $ 624,894"
+        ],
+        "context": [
+          "CONSOLIDATED BALANCE SHEETS",
+          "(in millions, except per share data)",
+          "December 31,",
+          "2023 2024",
+          "ASSETS",
+          "Current assets:",
+          "Cash and cash equivalents $ 73,387 $ 78,779",
+          "Marketable securities 13,393 22,423",
+          "Inventories 33,318 34,214",
+          "Accounts receivable, net and other 52,253 55,451"
+        ],
+        "normalized_row_sha256": "c511059fe8fbac233591cc942ef9a15d0d14df813f98f3435137f2815e1e15bc"
+      },
+      "earlier_cutoff": "2025-02-06",
+      "no_lookahead": true,
+      "status": "matched"
+    },
+    {
+      "ticker": "GOOGL",
+      "accession": "0001652044-25-000014",
+      "period": "2024-12-31",
+      "filed": "2025-02-05",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+      "metric": "revenue",
+      "expected_usd": 350018000000,
+      "api_usd": 350018000000.0,
+      "provenance": [
+        {
+          "accession": "0001652044-25-000014",
+          "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "filed": "2025-02-05",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "unit": "USD",
+          "value": "350018000000",
+          "source": "companyfacts",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/0001652044-25-000014-index.htm"
+        }
+      ],
+      "primary_evidence": {
+        "statement_heading": "CONSOLIDATED STATEMENTS OF INCOME",
+        "primary_row": [
+          "Revenues $ 282,836 $ 307,394 $ 350,018"
+        ],
+        "context": [
+          "CONSOLIDATED STATEMENTS OF INCOME",
+          "(in millions, except per share amounts)",
+          "Year Ended December 31,",
+          "2022 2023 2024"
+        ],
+        "normalized_row_sha256": "ade048b15667de950c00cdb32ed5dbc4cb9fc467ab6583288cc45f0c177d14ab"
+      },
+      "earlier_cutoff": "2025-02-04",
+      "no_lookahead": true,
+      "status": "matched"
+    }
+  ],
+  "matched": 6,
+  "case_count": 6,
+  "provenance": {
+    "companyfacts_observations": 41724,
+    "local_accession_matches": 7354,
+    "outside_bounded_primary_corpus": 34370,
+    "structural_anomalies": 1,
+    "examples": [
+      {
+        "cik": 104169,
+        "accession": "0001193125-12-134679",
+        "metric": "cash",
+        "filed": "2012-03-27",
+        "end": "2012-12-31"
+      }
+    ]
+  },
+  "note": "Structural provenance validates dates and accession identity, not all numeric values. Six selected primary table values independently reconciled. No retroactive vintage reconstruction.",
+  "integrity": {
+    "ok": true,
+    "checks": {
+      "sqlite": {
+        "ok": true,
+        "messages": [
+          "ok"
+        ]
+      },
+      "foreign_keys": {
+        "ok": true,
+        "violations": []
+      },
+      "fts": {
+        "ok": true
+      }
+    },
+    "counts": {
+      "company": 20,
+      "filing": 950,
+      "passage": 612412,
+      "fact": 41724
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "dataset": "Live SEC primary documents; persistent resume database",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "issuers": [
+    {
+      "ticker": "XOM",
+      "before": {},
+      "after": {
+        "10-K": 2,
+        "10-Q": 8,
+        "8-K": 38,
+        "8-K/A": 2
+      },
+      "error": null,
+      "pinned_cik": 34088
+    }
+  ],
+  "forms": {
+    "10-K": 2,
+    "10-Q": 8,
+    "8-K": 38,
+    "8-K/A": 2
+  },
+  "passages": 17827,
+  "request_attempts": 52,
+  "retries": 0,
+  "request_attempt_seconds_including_backoff": 153.124,
+  "phase_sums_seconds": {
+    "retrieval_seconds": 169.16,
+    "parsing_seconds": 2.302,
+    "persistence_seconds": 0.551,
+    "extraction_seconds": 0.023
+  },
+  "phase_note": "Request and document retrieval durations may overlap. Parsing includes normalization/segmentation; persistence includes FTS triggers. Only current run phase timings.",
+  "elapsed_seconds": 57.076,
+  "database_bytes": 6209536,
+  "peak_rss_platform_units": 83416,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "integrity": {
+    "ok": true,
+    "checks": {
+      "sqlite": {
+        "ok": true,
+        "messages": [
+          "ok"
+        ]
+      },
+      "foreign_keys": {
+        "ok": true,
+        "violations": []
+      },
+      "fts": {
+        "ok": true
+      }
+    },
+    "counts": {
+      "company": 1,
+      "filing": 50,
+      "passage": 17827,
+      "fact": 1950
+    }
+  }
+}

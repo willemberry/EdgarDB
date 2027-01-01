@@ -63,9 +63,30 @@ async function run(){
   w.location.hash="companies"
   await settle()
   assert.equal(d.querySelectorAll("tbody tr").length,10)
+  python("-c", "from edgardb.store import connect,save; db=connect(); save(db,320193,'synthetic-ui','10-K','2025-01-01','','url',[('Risk','cyberrisk control')]*300); db.close()")
+  w.location.hash="search?q=cyberrisk&mode=hybrid&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/ranked candidate passages/)
+  assert.match(find("main").textContent,/not an exhaustive corpus count/)
+  w.location.hash="search?q=cyberrisk&mode=vector&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/Partial index; run vector-sync/)
+  python("-m","edgardb.cli","vector-sync")
+  w.location.hash="search?q=cyberrisk%20control&mode=vector&ticker=AAPL"
+  await settle()
+  assert.match(find("main").textContent,/positive vector matches/)
+  assert.ok(find(".hit"))
+  w.location.hash="search?q=cyberrisk%20unseenword&mode=ranked&ticker=AAPL"
+  await settle()
+  assert.ok(find(".hit"))
   w.location.hash="search?q=%3Csvg%20onload%3Dalert%281%29%3E"
   await settle()
   assert.equal(find("main svg"),null)
+  python("-c", "from edgardb.store import connect; db=connect(); db.execute(\"UPDATE filing SET url='javascript:alert(1)' WHERE id='synthetic-ui'\"); db.commit(); db.close()")
+  w.location.hash="filing?id=synthetic-ui"
+  await settle()
+  assert.ok(!Array.from(d.querySelectorAll("main a")).some(a=>a.href.startsWith("javascript:")))
+  assert.match(find("main").textContent,/source unavailable/)
   console.log("PASS overview, phrase search, keyboard, reader, financials, comparison, theme, API explorer, directory, escaping")
 }
 run().finally(()=>{w.close();fs.rmSync(tmp,{recursive:true})})

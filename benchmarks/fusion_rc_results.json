@@ -1,0 +1,282 @@
+{
+  "dataset": "BEIR FiQA (non-SEC Q&A)",
+  "archive_sha256": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02",
+  "documents": 57638,
+  "development_queries": 80,
+  "development_seed": 7001,
+  "developmental_grid": {
+    "ranked": {
+      "ndcg5": 0.190176,
+      "ndcg10": 0.206697,
+      "ndcg20": 0.220176,
+      "recall10": 0.261359,
+      "recall50": 0.454187,
+      "recall100": 0.519291,
+      "mrr10": 0.237773,
+      "candidate_recall": 0.519291
+    },
+    "50/0.75": {
+      "ndcg5": 0.146154,
+      "ndcg10": 0.170893,
+      "ndcg20": 0.188663,
+      "recall10": 0.252609,
+      "recall50": 0.454187,
+      "recall100": 0.460437,
+      "mrr10": 0.179405,
+      "candidate_recall": 0.460437
+    },
+    "50/0.9": {
+      "ndcg5": 0.172583,
+      "ndcg10": 0.1919,
+      "ndcg20": 0.205126,
+      "recall10": 0.261359,
+      "recall50": 0.454187,
+      "recall100": 0.460437,
+      "mrr10": 0.210139,
+      "candidate_recall": 0.460437
+    },
+    "50/0.97": {
+      "ndcg5": 0.190146,
+      "ndcg10": 0.206946,
+      "ndcg20": 0.220315,
+      "recall10": 0.261359,
+      "recall50": 0.454187,
+      "recall100": 0.460437,
+      "mrr10": 0.237029,
+      "candidate_recall": 0.460437
+    },
+    "100/0.75": {
+      "ndcg5": 0.136026,
+      "ndcg10": 0.166621,
+      "ndcg20": 0.184689,
+      "recall10": 0.246359,
+      "recall50": 0.454187,
+      "recall100": 0.519291,
+      "mrr10": 0.176473,
+      "candidate_recall": 0.525541
+    },
+    "100/0.9": {
+      "ndcg5": 0.167666,
+      "ndcg10": 0.190455,
+      "ndcg20": 0.203657,
+      "recall10": 0.261359,
+      "recall50": 0.454187,
+      "recall100": 0.519291,
+      "mrr10": 0.208333,
+      "candidate_recall": 0.525541
+    },
+    "100/0.97": {
+      "ndcg5": 0.18851,
+      "ndcg10": 0.205401,
+      "ndcg20": 0.218788,
+      "recall10": 0.261359,
+      "recall50": 0.454187,
+      "recall100": 0.519291,
+      "mrr10": 0.235084,
+      "candidate_recall": 0.525541
+    }
+  },
+  "selected": {
+    "pool": 50,
+    "weight": 0.97
+  },
+  "untouched": {
+    "queries": 448,
+    "methods": {
+      "ranked": {
+        "ndcg5": 0.21335,
+        "ndcg10": 0.236403,
+        "ndcg20": 0.258957,
+        "recall10": 0.299521,
+        "recall50": 0.456104,
+        "recall100": 0.523748,
+        "mrr10": 0.294721,
+        "candidate_recall": 0.523748
+      },
+      "vector": {
+        "ndcg5": 0.033629,
+        "ndcg10": 0.039263,
+        "ndcg20": 0.048766,
+        "recall10": 0.053108,
+        "recall50": 0.112832,
+        "recall100": 0.134038,
+        "mrr10": 0.05658,
+        "candidate_recall": 0.134038
+      },
+      "fusion": {
+        "ndcg5": 0.209827,
+        "ndcg10": 0.232886,
+        "ndcg20": 0.25597,
+        "recall10": 0.297475,
+        "recall50": 0.456104,
+        "recall100": 0.4655,
+        "mrr10": 0.288529,
+        "candidate_recall": 0.4655
+      }
+    },
+    "latency": {
+      "ranked": {
+        "p50_ms": 168.699,
+        "p95_ms": 286.983,
+        "p99_ms": 345.169
+      },
+      "vector": {
+        "p50_ms": 129.138,
+        "p95_ms": 198.903,
+        "p99_ms": 220.226
+      },
+      "fusion_channel_sum": {
+        "p50_ms": 303.2,
+        "p95_ms": 473.656,
+        "p99_ms": 551.456
+      }
+    },
+    "paired_ndcg10": {
+      "mean": -0.003517,
+      "bootstrap95": [
+        -0.008125,
+        0.000812
+      ],
+      "wins": 22,
+      "ties": 395,
+      "losses": 31
+    }
+  },
+  "all_test": {
+    "queries": 648,
+    "methods": {
+      "ranked": {
+        "ndcg5": 0.212628,
+        "ndcg10": 0.234585,
+        "ndcg20": 0.255956,
+        "recall10": 0.29466,
+        "recall50": 0.44664,
+        "recall100": 0.517105,
+        "mrr10": 0.292013,
+        "candidate_recall": 0.517105
+      },
+      "vector": {
+        "ndcg5": 0.032674,
+        "ndcg10": 0.038045,
+        "ndcg20": 0.046842,
+        "recall10": 0.050185,
+        "recall50": 0.108043,
+        "recall100": 0.136031,
+        "mrr10": 0.05382,
+        "candidate_recall": 0.136031
+      },
+      "fusion": {
+        "ndcg5": 0.210256,
+        "ndcg10": 0.232168,
+        "ndcg20": 0.254108,
+        "recall10": 0.292474,
+        "recall50": 0.44664,
+        "recall100": 0.454623,
+        "mrr10": 0.28891,
+        "candidate_recall": 0.454623
+      }
+    },
+    "latency": {
+      "ranked": {
+        "p50_ms": 169.386,
+        "p95_ms": 292.237,
+        "p99_ms": 349.629
+      },
+      "vector": {
+        "p50_ms": 129.767,
+        "p95_ms": 200.772,
+        "p99_ms": 222.795
+      },
+      "fusion_channel_sum": {
+        "p50_ms": 304.023,
+        "p95_ms": 484.749,
+        "p99_ms": 562.853
+      }
+    },
+    "paired_ndcg10": {
+      "mean": -0.002418,
+      "bootstrap95": [
+        -0.005805,
+        0.000918
+      ],
+      "wins": 32,
+      "ties": 575,
+      "losses": 41
+    }
+  },
+  "previously_examined": {
+    "queries": 200,
+    "methods": {
+      "ranked": {
+        "ndcg5": 0.21101,
+        "ndcg10": 0.230514,
+        "ndcg20": 0.249234,
+        "recall10": 0.283771,
+        "recall50": 0.425443,
+        "recall100": 0.502224,
+        "mrr10": 0.285948,
+        "candidate_recall": 0.502224
+      },
+      "vector": {
+        "ndcg5": 0.030536,
+        "ndcg10": 0.035318,
+        "ndcg20": 0.042533,
+        "recall10": 0.043639,
+        "recall50": 0.097315,
+        "recall100": 0.140494,
+        "mrr10": 0.047637,
+        "candidate_recall": 0.140494
+      },
+      "fusion": {
+        "ndcg5": 0.211215,
+        "ndcg10": 0.230558,
+        "ndcg20": 0.249938,
+        "recall10": 0.281271,
+        "recall50": 0.425443,
+        "recall100": 0.43026,
+        "mrr10": 0.289762,
+        "candidate_recall": 0.43026
+      }
+    },
+    "latency": {
+      "ranked": {
+        "p50_ms": 169.991,
+        "p95_ms": 306.068,
+        "p99_ms": 358.882
+      },
+      "vector": {
+        "p50_ms": 130.942,
+        "p95_ms": 207.018,
+        "p99_ms": 226.011
+      },
+      "fusion_channel_sum": {
+        "p50_ms": 304.646,
+        "p95_ms": 507.023,
+        "p99_ms": 567.312
+      }
+    },
+    "paired_ndcg10": {
+      "mean": 4.4e-05,
+      "bootstrap95": [
+        -0.004276,
+        0.004468
+      ],
+      "wins": 10,
+      "ties": 180,
+      "losses": 10
+    }
+  },
+  "protocol": "First 32 Unicode tokens; same query for channels. Fusion latency is sum of separately timed channel calls plus fusion, not a single API call. Development selected only by nDCG@10; test was not used to tune.",
+  "index": {
+    "lexical_seconds": 6.935,
+    "vector_seconds": 6.077,
+    "database_bytes": 166907904,
+    "peak_rss_platform_units": 70952
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "numpy": "2.3.5"
+  }
+}

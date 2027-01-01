@@ -1,7 +1,7 @@
 type Company = { ticker: string, name: string, cik: number, industry: string | null }
 type Filing = Company & { id: string, form: string, report: string, filed: string, url: string, sample: number }
 type Hit = Filing & { passage_id: number, section: string, excerpt: string, score: number }
-type Page<T> = { items: T[], limit: number, offset: number, total: number }
+type Page<T> = { items: T[], limit: number, offset: number, total: number, retrieval?: { approximate: boolean, candidates: number, candidate_limit: number, scope?: string, indexed?: number, eligible?: number } }
 type Row = { end: string, currency: string, values: Record<string, number | null>, sources: Record<string, { url: string, concept: string, filed: string, value: string }[]> }
 type Sheet = { items: Row[], fields: string[], ratios: string[] }
 type Change = { kind: string, before: [string, boolean][], after: [string, boolean][] }
@@ -18,7 +18,15 @@ const choose = (list: string[], selected: string) => list.map(x => `<option ${se
 const label = (s: string) => s.replaceAll("_", " ").replace(/^./, x => x.toUpperCase()).replace("Eps", "Diluted EPS").replace("Roe", "ROE").replace("Fcf", "FCF")
 const title = (small: string, big: string) => `<div class="eyebrow">${e(small)}</div><h1>${e(big)}</h1>`
 const empty = (s = "No matches. Try another filter.") => `<p class="notice">${e(s)}</p>`
-const source = (f: Filing) => `<a href="${e(f.url)}" target="_blank" rel="noopener">Original SEC filing ↗</a>`
+function secLink(raw: string, label: string) {
+  try {
+    const u = new URL(raw)
+    if (u.protocol === "https:" && ["www.sec.gov", "data.sec.gov"].includes(u.host) && !u.username && !u.password)
+      return `<a href="${e(u.href)}" target="_blank" rel="noopener noreferrer">${e(label)}</a>`
+  } catch {}
+  return e(label) + " (source unavailable)"
+}
+const source = (f: Filing) => secLink(f.url,"Original SEC filing ↗")
 const profile = (s: string) => `<a class="ticker" href="${url("company", { ticker: s })}">${e(s)}</a>`
 const sample = (flag: number) => flag ? empty("Selected excerpts and transcribed figures only. Open the SEC filing for the full disclosure.") : ""
 let generation = 0
@@ -44,22 +52,34 @@ function grid(headers: string[], rows: string[][]) {
 function filings(rows: Filing[]) {
   return rows.length ? grid(["Issuer", "Company", "Form", "Period end", "Filed", "Document"], rows.map(f => [profile(f.ticker), e(f.name), e(f.form), e(f.report), e(f.filed), `<a href="${url("filing", { id: f.id })}">${f.sample ? "Excerpt" : "Read"} →</a>`])) : empty("No local filings. Run edgardb demo or ingest a ticker.")
 }
-const bar = (q = "") => `<div class="bar"><input name="q" aria-label="Search filings" placeholder='Search a company, ticker or phrase…' value="${e(q)}" maxlength="256"><button class="primary">Search ↗</button></div>`
+const bar = (q = "") => `<div class="bar"><input name="q" aria-label="Search filings" placeholder='Search filing text or a phrase…' value="${e(q)}" maxlength="256"><button class="primary">Search ↗</button></div>`
 const examples = ["artificial intelligence", '"supply chain"', "interest rate", "capital expenditures"]
 async function home(p: Params) {
   const [stats, page] = await Promise.all([get<Record<string, number>>("health"), get<Page<Filing>>("filings", { limit: "12", offset: p.offset })])
-  return title("Research workspace", "Search SEC filings") + `<form data-page="search">${bar()}</form><div class="tags">${examples.map(q => `<a href="${url("search", { q })}">${e(q)}</a>`).join("")}</div>
+  return title("Research workspace", "Search SEC filings") + (stats.samples ? empty("This index includes " + stats.samples + " sample filings with selected excerpts. Counts and results reflect local data only.") : "") + `<form data-page="search">${bar()}</form><div class="tags">${examples.map(q => `<a href="${url("search", { q })}">${e(q)}</a>`).join("")}</div>
   <section class="stats">${["companies", "filings", "passages", "observations"].map(k => `<div>${label(k)}<strong>${stats[k].toLocaleString()}</strong></div>`).join("")}</section>
   <div class="row"><h2>Recently indexed</h2><small>${stats.samples ? stats.samples + " sample filings" : "Local index"}</small></div>${filings(page.items)}${pager("home", p, page)}`
 }
+const retrievalModes = [
+  ["lexical", "BM25 · all terms / phrases"],
+  ["ranked", "BM25 · ranked (recommended)"],
+  ["semantic", "Local SVD · experimental"],
+  ["hybrid", "SVD fusion · experimental"],
+  ["vector", "Feature-hash cosine · experimental"],
+  ["fusion", "Independent rank fusion · experimental"],
+]
 const input = (p: Params, k: string, t: string, type = "text") => `<label>${t}<input type="${type}" name="${k}" value="${e(p[k])}"></label>`
 async function results(p: Params) {
-  const forms = ["", "10-K", "10-Q", "8-K", "20-F", "S-1", "DEF 14A", "13F-HR"]
-  const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${choose(["lexical", "semantic", "hybrid"], p.mode)}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`
+  const forms = ["", "10-K", "10-Q", "8-K", "20-F", "6-K", "S-1", "DEF 14A", "13F-HR"]
+  const fields = title("Discovery", "Filing search") + `<form data-page="search">${bar(p.q)}<div class="filters">${input(p, "ticker", "Ticker")}${input(p, "company", "Company")}<label>Form<select name="form">${choose([...forms, ...forms.slice(1).map(f => f + "/A")], p.form)}</select></label>${input(p, "section", "Section")}${input(p, "start", "Filed from", "date")}${input(p, "end", "Through", "date")}<label>Retrieval<select name="mode">${retrievalModes.map(([value,label])=>`<option value="${value}" ${(p.mode||"lexical")===value?"selected":""}>${e(label)}</option>`).join("")}</select></label></div></form><p>Use quotes for an exact phrase in lexical mode. Press / to search, then J or K to move between results.</p>`
   if (!p.q) return fields
+  const started = performance.now()
   try {
     const [matches, data] = await Promise.all([get<Page<Company>>("companies", { q: p.q, limit: "5" }), get<Page<Hit>>("search", p)])
-    return fields + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} matching passages</h2>` + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
+    const explanation = p.mode === "ranked" ? "BM25 ranks passages matching any query term. Rare terms and document length affect rank." :
+      (!p.mode || p.mode === "lexical") ? "All terms must match. Quoted words must appear together in one passage." :
+      data.retrieval?.approximate ? "Ranking uses a limited candidate set. Totals cover candidates only." : "Scores reflect similarity within the eligible index."
+    return fields + `<details><summary>How results are ranked · ${Math.round(performance.now()-started)} ms including network</summary><p>${explanation}</p></details>` + matches.items.map(c => `<p>${profile(c.ticker)} · ${e(c.name)}</p>`).join("") + `<h2>${data.total} ${data.retrieval?.scope === "persistent_vectors" ? "positive vector matches" : data.retrieval?.approximate ? "ranked candidate passages" : "matching passages"}</h2>${data.retrieval?.scope === "persistent_vectors" ? `<p class="muted">Persistent feature-hash vectors: ${e(data.retrieval.indexed)} of ${e(data.retrieval.eligible)} eligible passages indexed.${data.retrieval.approximate ? " Partial index; run vector-sync." : ""}</p>` : data.retrieval?.approximate ? `<p class="muted">Approximate retrieval: ranked ${e(data.retrieval.candidates)} candidates (limit ${e(data.retrieval.candidate_limit)}). This is not an exhaustive corpus count.</p>` : ""}` + (data.total ? "" : empty("No passages found. Try fewer filters or a shorter phrase.")) + data.items.map(f => `<article>${profile(f.ticker)} · ${e(f.form)} · ${e(f.filed)} ${f.sample ? "· Sample" : ""}
       <h3><a class="hit" href="${url("filing", { id: f.id, focus: String(f.passage_id) })}">${e(f.section)} ↗</a></h3>${mark(f.excerpt, p.q)}</article>`).join("") + pager("search", p, data)
   } catch (err) { return fields + empty(String(err)) }
 }
@@ -69,10 +89,14 @@ function number(v: number | null | undefined, k: string) {
   const ratio = k === "debt_to_equity"
   return (pct ? v * 100 : ratio || k === "eps" ? v : v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + (pct ? "%" : ratio ? "×" : "")
 }
-function cell(r: Row, k: string) {
+function cell(r: Row, k: string, context?: Params) {
   const v = number(r.values[k], k)
   if (v === "—") return v
-  return `<details><summary>${v}</summary>${r.sources[k].map(s => `<a href="${e(s.url)}">${e(s.concept)} · ${e(s.value)} · ${e(s.filed)}</a>`).join("<br>")}</details>`
+  const source = r.sources[k][0]
+  const show = context && r.sources[k].length === 1 && source.concept.includes(":") && !source.concept.startsWith("10-K:")
+  const query = { ...context, metric: k, end: r.end, unit: k === "eps" ? r.currency + "/shares" : r.currency }
+  const history = show ? `<br><a href="${url("revisions", query)}">View revision history</a>` : ""
+  return `<details><summary>${v}</summary>${r.sources[k].map(s => secLink(s.url,`${s.concept} · ${s.value} · ${s.filed}`)).join("<br>")}${history}</details>`
 }
 function chart(rows: Row[], metric: string) {
   const data = rows.slice().reverse().filter(r => r.values[metric] != null)
@@ -83,14 +107,14 @@ function chart(rows: Row[], metric: string) {
 async function company(p: Params) {
   const path = "companies/" + encodeURIComponent(p.ticker)
   const options = { period: p.period || "annual", years: "10", as_of: p.as_of, currency: p.currency || "USD" }
-  const [c, f, d] = await Promise.all([get<Company>(path), get<Page<Filing>>(path + "/filings", { offset: p.offset }), get<Sheet>(path + "/financials", options)])
+  const [c, f, d] = await Promise.all([get<Company>(path), get<Page<Filing>>(path + "/filings", { offset: p.offset, end: p.as_of }), get<Sheet>(path + "/financials", options)])
   const keys = d.fields.filter(k => d.items.some(r => r.values[k] != null))
   const metric = keys.includes(p.metric) ? p.metric : keys[0]
   const filters = `<form data-page="company" class="filters"><input type="hidden" name="ticker" value="${e(c.ticker)}"><label>Frequency<select name="period">${choose(["annual", "quarterly"], options.period)}</select></label>${input(options, "as_of", "As of", "date")}${input(options, "currency", "Currency")}<label>Chart<select name="metric">${choose(keys, metric)}</select></label><button>Apply</button></form>`
   return title(c.ticker + "  /  CIK " + c.cik, c.name) + e(c.industry) + sample(f.items.some(r => r.sample) ? 1 : 0) + filters +
-    `<div class="row"><h2>Financial history</h2><a href="${base + path}/financials?${qs({ ...options, format: "csv" })}" download="${e(c.ticker)}.csv">Export CSV ↓</a></div>
+    `<div class="row"><h2>Financial history</h2><a href="${base + path}/financials?${qs({ ...options, format: "csv" })}" download="${e(c.ticker)}.csv">Export CSV ↓</a><a href="${base + path}/financials?${qs(options)}" download="${e(c.ticker)}.json">Export JSON ↓</a></div>
   <p>${e(options.currency)} millions except EPS and ratios. Select a value for sources. Bars show magnitude.</p>` +
-    (keys.length ? `<h3>${label(metric)}</h3>${chart(d.items, metric)}<div class="numeric">${grid(["Metric", ...d.items.map(r => r.end)], keys.map(k => [label(k), ...d.items.map(r => cell(r, k))]))}</div>` : empty("No financial data for these settings.")) +
+    (keys.length ? `<h3>${label(metric)}</h3>${chart(d.items, metric)}<div class="numeric">${grid(["Metric", ...d.items.map(r => r.end)], keys.map(k => [label(k), ...d.items.map(r => cell(r, k, { ticker: c.ticker, as_of: p.as_of || "9999-12-31" }))]))}</div>` : empty("No financial data for these settings.")) +
     `<div class="row"><h2>Filing history</h2><a href="${url("compare", { ticker: c.ticker })}">Compare filings →</a></div>` + filings(f.items) + pager("company", p, f)
 }
 async function reader(p: Params) {
@@ -149,14 +173,26 @@ db = EdgarDB()
 db.company("AAPL").financials(period="annual", years=5)
 
 edgardb ingest AAPL --start 2024-01-01
-edgardb compare AAPL 2024 2025</pre><h2>Data methodology</h2><p>Company Facts observations are selected by filing date, report end and currency. Free cash flow subtracts capital spending from operating cash flow. Missing inputs remain unknown. Quarterly cash flows can be differences between cumulative observations.</p><h2>Architecture</h2><p>One ingestion writer updates a SQLite database and FTS5 index. The HTTP API, client and local commands share query logic. Lexical search ranks passages with BM25. Semantic search fits a local latent semantic model on at most 1,500 filtered passages. Hybrid search fuses ranks.</p>`
+edgardb compare AAPL 2024 2025</pre><h2>Data methodology</h2><p>Company Facts observations are selected by filing date, report end and currency. Free cash flow subtracts capital spending from operating cash flow. Missing inputs remain unknown. Quarterly cash flows can be differences between cumulative observations.</p><h2>Architecture</h2><p>One ingestion writer updates a SQLite database and FTS5 index. The HTTP API, client and local commands share query logic. Lexical search ranks passages with BM25. Semantic search fits a local latent model on up to 256 candidates; large scopes use FTS5 candidate retrieval before numerical projection. Hybrid search fuses ranks and labels approximate results.</p>`
 }
-const views: Record<string, (p: Params) => Promise<string>> = { home, search: results, company, companies: directory, filing: reader, compare: comparison, developers }
+type Revision = { filed: string, accession: string, val: string, concept: string, start: string, changed: boolean, same_day: boolean, amendment: boolean | null, first_seen: string }
+async function revisions(p: Params) {
+  const path = "companies/" + encodeURIComponent(p.ticker) + "/revisions"
+  const params = { metric: p.metric, end: p.end, as_of: p.as_of, unit: p.unit }
+  const data = await get<{ items: Revision[], cik: number }>(path, params)
+  const heading = title(p.ticker + " · " + p.end, p.metric)
+  const cutoff = p.as_of === "9999-12-31" ? "All filing dates" : "Filed through " + e(p.as_of)
+  const note = `<p>${e(p.unit)} · ${cutoff}. Highlighted values differ from the preceding entry with the same concept and start date. Same-day order is ambiguous.</p>`
+  const rows = data.items.map(r => [e(r.filed), e(r.start || "Instant"), r.changed ? `<mark>${e(r.val)}</mark>` : e(r.val), secLink(`https://www.sec.gov/Archives/edgar/data/${data.cik}/${r.accession.replaceAll("-", "")}/${r.accession}-index.htm`, r.accession) + (r.amendment ? " · amendment" : "") + (r.same_day ? " · same day" : ""), e(r.concept), e(r.first_seen)])
+  return heading + note + (rows.length ? grid(["Filed", "Period start", "Value", "Evidence", "Concept", "First seen (UTC)"], rows) : empty("No archived observations for this period."))
+}
+const views: Record<string, (p: Params) => Promise<string>> = { home, revisions, search: results, company, companies: directory, filing: reader, compare: comparison, developers }
 async function render() {
   const ticket = ++generation
   const [page, params] = location.hash.slice(1).split("?")
   const p = Object.fromEntries(new URLSearchParams(params))
   main.setAttribute("aria-busy", "true")
+  main.innerHTML = '<p role="status" class="notice">Loading local data…</p>'
   document.querySelectorAll("nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (page || "home") ? "page" : "false"))
   try {
     const html = await (Object.hasOwn(views, page) ? views[page] : home)(p)

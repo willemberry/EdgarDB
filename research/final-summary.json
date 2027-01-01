@@ -1,0 +1,38 @@
+{
+  "status": "Summary transcribed from completed run outputs before workspace disconnection. Raw last-batch logs unavailable. First 40 issuers have preserved events.",
+  "companies": 60,
+  "distinct_ciks": 60,
+  "filings": 5230,
+  "passages": 3294557,
+  "sample_filings": 0,
+  "observations": 130944,
+  "forms": {
+    "10-K": 297,
+    "10-K/A": 4,
+    "10-Q": 946,
+    "10-Q/A": 4,
+    "8-K": 3897,
+    "8-K/A": 82
+  },
+  "filed_min": "2020-01-07",
+  "filed_max": "2025-12-31",
+  "database_bytes": 993419264,
+  "last_batch_seconds": 1530.342,
+  "last_batch_retries": 1,
+  "matching_local_observations": 37083,
+  "outside_primary_corpus": 93861,
+  "structural_anomalies": 0,
+  "selected_values_matched": 6,
+  "selected_values_tested": 6,
+  "accessions_checked": 5230,
+  "decoded_hashes": 5180,
+  "verified_cache_objects": 3358,
+  "accepted_timestamps": 3358,
+  "supported_public_timestamps": 0,
+  "warm_ranked_p95_ms": {
+    "supply chain / 10-K": 41.734,
+    "liquidity capital resources": 288.713,
+    "artificial intelligence / MSFT": 10.281,
+    "risk factors / 10-Q": 493.299
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "dataset": "First N FiQA passages and first Q query texts; no relevance judgments used",
+  "model": "all-MiniLM-L6-v2:1110a243fdf4706b3f48f1d95db1a4f5529b4d41:quint8-avx2:mean128",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "peak_rss_platform_units": 332480,
+  "note": "End-to-end search includes query encoding and metadata; recall measures ANN overlap with exact cosine, not semantic relevance.",
+  "measurements": [
+    {
+      "passages": 500,
+      "queries": 40,
+      "seconds": 4.993,
+      "resume": {
+        "partial": {
+          "complete": false,
+          "new": 32,
+          "indexed": 32,
+          "total": 500
+        },
+        "new": 468
+      },
+      "exact_p50_ms": 4.956,
+      "exact_p95_ms": 6.651,
+      "exact_p99_ms": 6.908,
+      "settings": {
+        "16": {
+          "recall_at_10": 0.97,
+          "p50_ms": 3.493,
+          "p95_ms": 5.43,
+          "p99_ms": 6.106
+        },
+        "64": {
+          "recall_at_10": 1.0,
+          "p50_ms": 3.373,
+          "p95_ms": 4.796,
+          "p99_ms": 81.073
+        },
+        "128": {
+          "recall_at_10": 1.0,
+          "p50_ms": 4.202,
+          "p95_ms": 9.517,
+          "p99_ms": 14.521
+        }
+      },
+      "artifact_bytes": 1944298,
+      "filtered_exact_verified": true
+    },
+    {
+      "passages": 2000,
+      "queries": 40,
+      "seconds": 20.977,
+      "resume": {
+        "partial": {
+          "complete": false,
+          "new": 32,
+          "indexed": 32,
+          "total": 2000
+        },
+        "new": 1968
+      },
+      "exact_p50_ms": 7.307,
+      "exact_p95_ms": 12.063,
+      "exact_p99_ms": 20.682,
+      "settings": {
+        "16": {
+          "recall_at_10": 0.9675,
+          "p50_ms": 2.643,
+          "p95_ms": 4.008,
+          "p99_ms": 4.349
+        },
+        "64": {
+          "recall_at_10": 1.0,
+          "p50_ms": 2.721,
+          "p95_ms": 4.211,
+          "p99_ms": 4.575
+        },
+        "128": {
+          "recall_at_10": 1.0,
+          "p50_ms": 3.089,
+          "p95_ms": 4.507,
+          "p99_ms": 5.557
+        }
+      },
+      "artifact_bytes": 7748507,
+      "filtered_exact_verified": true
+    }
+  ]
+}
