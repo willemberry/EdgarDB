@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.parse import urlsplit
 
 from .finance import normalize
+from .history import archive
 from .store import ALLOWED, ROOT, parse, save
 
 DATA = "https://data.sec.gov/"
@@ -52,8 +53,8 @@ class Client:
         if not re.fullmatch(r".+\s+[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}", self.agent) or "example." in self.agent:
             raise ValueError("Set SEC_USER_AGENT to your organization and real contact email")
         rate = float(os.getenv("SEC_RPS", "3"))
-        if not 0 < rate <= 8:
-            raise ValueError("SEC_RPS must be positive and at most 8")
+        if not 0 < rate <= 3:
+            raise ValueError("SEC_RPS must be positive and at most 3")
         self.interval = 1/rate
         self.next = 0.0
         self.lock = asyncio.Lock()
@@ -119,7 +120,7 @@ class Client:
         return self.directory[1]
 
 
-async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False, max_filings=None, observer=None):
+async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, refresh=False, max_filings=None, observer=None, issuer_cik=None):
     if max_filings is not None and max_filings < 1:
         raise ValueError("max_filings must be positive")
     attempted = 0
@@ -127,8 +128,13 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
         if observer is not None:
             observer(dict(event=event, **fields))
     client = client or Client()
-    directory = await client.json(SEC+"files/company_tickers.json")
-    lookup = {x["ticker"].upper():int(x["cik_str"]) for x in directory.values()}
+    if issuer_cik is None:
+        directory = await client.json(SEC+"files/company_tickers.json")
+        lookup = {x["ticker"].upper():int(x["cik_str"]) for x in directory.values()}
+    else:
+        if len(symbols)!=1 or type(issuer_cik) is not int or not 0<issuer_cik<10**10:
+            raise ValueError("Explicit CIK requires exactly one issuer")
+        lookup = {symbols[0].upper().replace(".", "-"):issuer_cik}
     if not set(forms) <= ALLOWED:
         raise ValueError("Unsupported form")
     failures = []
@@ -139,7 +145,13 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
             raise ValueError("Unknown SEC ticker "+ticker)
         key = f"CIK{cik:010d}.json"
         sub = await client.json(DATA+"submissions/"+key)
+        if int(sub.get("cik",0 if issuer_cik else cik)) != cik:
+            raise ValueError("Conflicting SEC submissions identity")
         with db:
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute("SELECT cik FROM company WHERE ticker=?", (ticker,)).fetchone()
+            if current and current[0] != cik:
+                raise ValueError("Ticker reassignment requires reviewed issuer history")
             db.execute("INSERT OR REPLACE INTO company VALUES(?,?,?,?,?)",
                        (ticker, cik, sub["name"], sub.get("sic"), sub.get("sicDescription")))
         try:
@@ -155,8 +167,11 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
                 observations = list(normalize(cik, facts))
                 extraction = time.perf_counter()-started
                 started = time.perf_counter()
+                db.execute("BEGIN IMMEDIATE")
+                archive(db,cik)
                 db.execute("DELETE FROM fact WHERE cik=? AND source='companyfacts'", (cik,))
                 db.executemany("INSERT OR REPLACE INTO fact VALUES(?,?,?,?,?,?,?,?,?,?,?)", observations)
+                archive(db,cik)
             emit("facts", ticker=ticker, observations=len(observations), extraction_seconds=extraction,
                  persistence_seconds=time.perf_counter()-started)
         last = db.execute("SELECT last_filed FROM checkpoint WHERE cik=?", (cik,)).fetchone()

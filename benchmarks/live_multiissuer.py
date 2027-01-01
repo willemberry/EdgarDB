@@ -33,13 +33,16 @@ async def run(args):
                 WHERE f.cik=(SELECT cik FROM company WHERE ticker=?) AND f.filed BETWEEN ? AND ?
                 AND f.sample=0 GROUP BY f.form""",(ticker,args.start,args.end)))
         for ticker in args.issuers:
+            pinned = 34088 if ticker=="XOM" and args.end<="2025-12-31" else None
+            if pinned and db.execute("SELECT 1 FROM company WHERE ticker=? AND cik<>?",(ticker,pinned)).fetchone():
+                raise ValueError("Use a fresh cohort database for historical XOM")
             before = issuer_counts(ticker)
             remaining = args.per_issuer-sum(n for f,n in before.items() if f in FORMS)
             error = None
             if remaining>0:
                 try:
                     await ingest(db,[ticker],start=args.start,end=args.end,forms=FORMS,client=client,
-                                 max_filings=remaining,observer=emit)
+                                 max_filings=remaining,observer=emit,issuer_cik=pinned)
                 except AccessDenied:
                     emit(dict(event="issuer_failure",ticker=ticker,error="AccessDenied"))
                     rows.append(dict(ticker=ticker,before=before,after=issuer_counts(ticker),error="AccessDenied"))
@@ -48,7 +51,7 @@ async def run(args):
                     error=type(exc).__name__
                     emit(dict(event="issuer_failure",ticker=ticker,error=error))
             after=issuer_counts(ticker)
-            rows.append(dict(ticker=ticker,before=before,after=after,error=error))
+            rows.append(dict(ticker=ticker,before=before,after=after,error=error,pinned_cik=pinned))
         integrity = audit_index(db)
         db.execute("PRAGMA wal_checkpoint(PASSIVE)")
         totals = dict(db.execute("SELECT form,count(*) FROM filing WHERE sample=0 GROUP BY form"))

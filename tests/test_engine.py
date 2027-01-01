@@ -234,11 +234,11 @@ class Pipeline(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ, SEC_USER_AGENT=""):
             with self.assertRaises(ValueError):
                 Client()
-        with patch.dict(os.environ, SEC_USER_AGENT="Unit test team contact@test.invalid", SEC_RPS="8"):
+        with patch.dict(os.environ, SEC_USER_AGENT="Unit test team contact@test.invalid", SEC_RPS="3"):
             c = Client()
             with patch.object(c.opener, "open", side_effect=[OSError(), io.BytesIO(b'{"value": 4}')]), patch("asyncio.sleep") as pause:
                 self.assertEqual((await c.json("https://data.sec.gov/test"))["value"], 4)
                 self.assertGreaterEqual(pause.await_count, 3)
-            with patch.dict(os.environ, SEC_RPS="11"):
+            with patch.dict(os.environ, SEC_RPS="4"):
                 with self.assertRaises(ValueError):
                     Client()
