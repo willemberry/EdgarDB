@@ -128,7 +128,7 @@ def parse(html: str, form: str) -> list[tuple[str, str]]:
     return result
 
 
-def save(db, cik, accession, form, filed, report, url, passages, sample=False):
+def save(db, cik, accession, form, filed, report, url, passages, sample=False, *, source=None):
     digest = hashlib.sha256(repr(passages).encode()).hexdigest()
     with db:
         if not db.in_transaction:
@@ -138,6 +138,9 @@ def save(db, cik, accession, form, filed, report, url, passages, sample=False):
             return False
         if old and old["cik"] != cik:
             raise ValueError("Accession already belongs to a different issuer")
+        if source is not None:
+            from .evidence import record
+            record(db,accession,*source)
         if old and old["digest"] == digest and old["sample"] == sample:
             metadata = (form, filed, report, url)
             if tuple(old[k] for k in ("form", "filed", "report", "url")) == metadata:

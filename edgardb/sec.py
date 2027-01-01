@@ -1,4 +1,5 @@
 """Single-writer, resumable SEC client. All network requests share one clock."""
+from .evidence import cache_text
 import asyncio
 import json
 import os
@@ -93,7 +94,10 @@ class Client:
                 if isinstance(exc, HTTPError) and (exc.code == 403 or exc.code == 429 and attempt == 4):
                     self.denied = True
                     raise AccessDenied(f"SEC returned HTTP {exc.code}; stop and review fair access") from exc
-                if attempt == 4 or isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
+                if attempt == 4:
+                    self.denied = True
+                    raise AccessDenied("SEC retry budget exhausted") from exc
+                if isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
                     raise
                 self.retries += 1
                 delay = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
@@ -188,7 +192,7 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
         seen = set()
         previous_failures = len(failures)
 
-        async def fetch_one(a, form, filed, report, url):
+        async def fetch_one(a, form, filed, report, url, accepted):
             try:
                 started = time.perf_counter()
                 content = await client.get(url)
@@ -199,8 +203,10 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
                 parts = parse(content, form)
                 parsing = time.perf_counter()-started
                 started = time.perf_counter()
-                changed = save(db, cik, a, form, filed, report, url, parts)
+                digest=cache_text(os.getenv("EDGAR_SOURCE_CACHE"),content)
+                changed = save(db, cik, a, form, filed, report, url, parts, source=(digest,accepted))
                 emit("filing", ticker=ticker, accession=a, form=form, filed=filed,
+                     text_sha256=digest,
                      passages=len(parts), changed=changed, retrieval_seconds=retrieval, parsing_seconds=parsing,
                      persistence_seconds=time.perf_counter()-started)
                 print(json.dumps(dict(ticker=ticker, id=a, passages=len(parts))), file=sys.stderr)
@@ -251,7 +257,8 @@ async def ingest(db, symbols, start=None, end=None, forms=ALLOWED, client=None, 
                     continue
                 url = SEC+f"Archives/edgar/data/{cik}/{a.replace('-', '')}/{file}"
                 reports = batch.get("reportDate") or []
-                pending.append((a, form, filed, reports[i] if i < len(reports) else "", url))
+                times=batch.get("acceptanceDateTime") or []
+                pending.append((a, form, filed, reports[i] if i < len(reports) else "", url, times[i] if i<len(times) else None))
                 if len(pending) == 4:
                     await flush()
         await flush()
